@@ -259,11 +259,11 @@ export default async function AdminCommissions({ searchParams }: { searchParams:
       </section>
 
       <section className="glass space-y-3 p-5">
-        <p className="label !mb-0">Plan gratuit : nombre de produits publiés</p>
-        <p className="text-sm text-zinc-400">Un vendeur gratuit peut publier jusqu&apos;à ce nombre de produits (les brouillons ne comptent pas). Les vendeurs Pro, les comptes exemptés et l&apos;admin n&apos;ont pas de limite. Mettez 0 pour supprimer la limite. Les produits déjà publiés ne sont jamais retirés.</p>
+        <p className="label !mb-0">Plan gratuit : nombre de produits publiés par mois</p>
+        <p className="text-sm text-zinc-400">Un vendeur gratuit peut publier jusqu&apos;à ce nombre de produits PAR MOIS (mois calendaire, heure de Douala ; le compteur repart à zéro le 1er ; les brouillons ne comptent pas, dépublier ne libère pas de place). Les vendeurs Pro, les comptes exemptés et l&apos;admin n&apos;ont pas de limite. Mettez 0 pour supprimer la limite. Les produits déjà publiés ne sont jamais retirés.</p>
         <form action={setFreeProductLimit} className="flex flex-wrap items-end gap-3">
           <div>
-            <label className="label" htmlFor="fl-limit">Limite actuelle ({freeLimit === 0 ? "illimité" : `${freeLimit} produits`})</label>
+            <label className="label" htmlFor="fl-limit">Limite actuelle ({freeLimit === 0 ? "illimité" : `${freeLimit} produits / mois`})</label>
             <input id="fl-limit" name="limit" inputMode="numeric" required defaultValue={freeLimit} className="input !w-40" />
           </div>
           <button className="btn-primary">Enregistrer</button>
