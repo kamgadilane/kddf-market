@@ -35,7 +35,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: { e
   const prof = asRow<{ commission_exempt: boolean; role: string }>(profRow);
   // Même règle que le serveur (products_free_limit_guard) : Pro, compte exempté et administrateur publient sans limite
   const unlimited = limit === 0 || proRow !== null || (prof?.commission_exempt ?? false) || prof?.role === "admin";
-  const publishedCount = products.filter((p) => p.is_published).length;
+  // Plan gratuit : compteur du MOIS (remis à zéro le 1er de chaque mois), calculé par le serveur (même règle que le blocage)
+  const { data: monthData } = unlimited ? { data: 0 } : await sb.rpc("my_published_this_month");
+  const publishedCount = Number(monthData ?? 0);
   const { data: actData } = await createClient()
     .from("seller_product_activity")
     .select("product_id, title, created_at, is_published, views_total, views_3d, sales_3d, shares_3d, last_activity, price")
@@ -52,9 +54,9 @@ export default async function ProductsPage({ searchParams }: { searchParams: { e
 
       {!unlimited && (
         <p className={`rounded-xl px-4 py-3 text-sm ${publishedCount >= limit ? "bg-amber-500/10 text-amber-200" : "bg-white/5 text-zinc-300"}`}>
-          Plan gratuit : {publishedCount} / {limit} produits publiés.{" "}
-          {publishedCount >= limit ? "Limite atteinte : " : ""}
-          <Link href="/dashboard/pro" className="underline">Passez Pro pour publier sans limite</Link>.
+          Plan gratuit : {publishedCount} / {limit} produits publiés ce mois-ci (le compteur repart à zéro le 1er de chaque mois).{" "}
+          {publishedCount >= limit ? "Limite du mois atteinte : vous pourrez publier de nouveau le mois prochain, ou " : ""}
+          <Link href="/dashboard/pro" className="underline">{publishedCount >= limit ? "passez Pro pour publier sans limite" : "Passez Pro pour publier sans limite"}</Link>.
         </p>
       )}
 
