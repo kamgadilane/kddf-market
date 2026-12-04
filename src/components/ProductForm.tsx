@@ -149,7 +149,7 @@ export default function ProductForm({ sellerId, bundleCandidates, defaultWhatsap
         const mime = baseMime(videoMimeOf(video.name, video.type) ?? video.type);
         const vpath = `${sellerId}/${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${extForMime(mime)}`;
         const { error: vErr } = await supabase.storage.from("product-videos").upload(vpath, video, { contentType: mime });
-        if (vErr) throw new Error(`Envoi de la vidéo impossible (30 secondes et 25 Mo maximum) : ${vErr.message}`);
+        if (vErr) throw new Error(`Envoi de la vidéo impossible (30 secondes et 50 Mo maximum) : ${vErr.message}`);
         videoUrl = supabase.storage.from("product-videos").getPublicUrl(vpath).data.publicUrl;
       }
 
