@@ -15,7 +15,7 @@ export function proPerks(proPercent: number, normalPercent: number, freeProductL
     `Commission réduite à ${fmt(proPercent)} au lieu de ${fmt(normalPercent)}, sur toutes vos ventes`,
     "Badge « Pro » visible sur votre boutique et vos produits",
     `${PRO_PLAN.boostDiscountPercent} % de réduction sur tous les boosts`,
-    ...(freeProductLimit > 0 ? [`Publication de produits sans limite (le plan gratuit est limité à ${freeProductLimit} produits publiés)`] : []),
+    ...(freeProductLimit > 0 ? [`Publication de produits sans limite (le plan gratuit est limité à ${freeProductLimit} produits publiés par mois)`] : []),
   ];
 }
 
