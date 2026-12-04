@@ -30,9 +30,11 @@ export default async function ProductsPage({ searchParams }: { searchParams: { e
   const sb = createClient();
   const [{ data: proRow }, { data: profRow }] = await Promise.all([
     sb.from("active_pro").select("user_id").eq("user_id", user.id).limit(1).maybeSingle(),
-    sb.from("profiles").select("commission_exempt").eq("id", user.id).maybeSingle(),
+    sb.from("profiles").select("commission_exempt, role").eq("id", user.id).maybeSingle(),
   ]);
-  const unlimited = limit === 0 || proRow !== null || (asRow<{ commission_exempt: boolean }>(profRow)?.commission_exempt ?? false);
+  const prof = asRow<{ commission_exempt: boolean; role: string }>(profRow);
+  // Même règle que le serveur (products_free_limit_guard) : Pro, compte exempté et administrateur publient sans limite
+  const unlimited = limit === 0 || proRow !== null || (prof?.commission_exempt ?? false) || prof?.role === "admin";
   const publishedCount = products.filter((p) => p.is_published).length;
   const { data: actData } = await createClient()
     .from("seller_product_activity")
