@@ -2,7 +2,7 @@
 
 /** Durée maximale d'une vidéo filmée ou importée (secondes) et taille maximale (octets). Doit rester d'accord avec les espaces de stockage (schema.sql, section 36). */
 export const MAX_VIDEO_SECONDS = 30;
-export const MAX_VIDEO_BYTES = 25 * 1024 * 1024;
+export const MAX_VIDEO_BYTES = 50 * 1024 * 1024; // = plafond d'un fichier sur le plan gratuit de Supabase
 
 export const IMAGE_MIMES = ["image/jpeg", "image/png", "image/webp"] as const;
 export const VIDEO_MIMES = ["video/mp4", "video/webm", "video/quicktime"] as const;
@@ -47,11 +47,21 @@ export function pickRecorderMime(isSupported: (type: string) => boolean): string
   return null;
 }
 
+/**
+ * Faut-il ouvrir directement l'application caméra du téléphone (appareil photo natif) plutôt que la caméra intégrée à la page ?
+ * Oui sur téléphone et tablette (l'application caméra propose elle-même la coche de validation) ; non sur ordinateur (webcam intégrée à la page).
+ */
+export function prefersNativeCamera(userAgent: string, maxTouchPoints: number, coarsePointer: boolean): boolean {
+  if (/Android|iPhone|iPad|iPod|Mobile/i.test(userAgent)) return true;
+  if (/Macintosh/i.test(userAgent) && maxTouchPoints > 1) return true; // iPad récent : se présente comme un Mac
+  return coarsePointer;
+}
+
 /** Message d'erreur (français) si la vidéo est trop lourde ou trop longue, sinon null. `duration` = null si inconnue. */
 export function videoProblem(size: number, duration: number | null, maxBytes = MAX_VIDEO_BYTES, maxSeconds = MAX_VIDEO_SECONDS): string | null {
   if (size > maxBytes) {
     const mo = (size / (1024 * 1024)).toFixed(0);
-    return `Vidéo trop lourde (${mo} Mo, maximum ${Math.round(maxBytes / (1024 * 1024))} Mo). Filmez plus court (${maxSeconds} secondes maximum) avec le bouton « Filmer ».`;
+    return `Vidéo trop lourde (${mo} Mo, maximum ${Math.round(maxBytes / (1024 * 1024))} Mo). Filmez plus court (${maxSeconds} secondes maximum, si possible en qualité standard : réglage « Vidéo HD 30 images/s » ou moins dans votre appareil photo).`;
   }
   if (duration !== null && duration > maxSeconds + 1) {
     return `Vidéo trop longue (${Math.round(duration)} secondes, maximum ${maxSeconds}). Raccourcissez-la ou filmez-en une nouvelle.`;
