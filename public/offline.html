@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="fr" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hors connexion · KDDF Market</title>
+<style>
+  /* Page autonome : aucune dépendance à du JavaScript ou à des fichiers du site (sauf le logo, mis en cache à l'installation). */
+  :root { --bg:#0B0B10; --card:#15151D; --txt:#E4E4E7; --muted:#A1A1AA; --line:rgba(255,255,255,.12); --btn:#6366F1; }
+  html[data-theme="light"] { --bg:#F8FAFC; --card:#FFFFFF; --txt:#0F172A; --muted:#475569; --line:rgba(15,23,42,.12); }
+  * { box-sizing: border-box; }
+  body { margin:0; min-height:100vh; display:flex; align-items:center; justify-content:center; padding:24px; background:var(--bg); color:var(--txt); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { width:100%; max-width:420px; text-align:center; background:var(--card); border:1px solid var(--line); border-radius:20px; padding:32px 24px; }
+  img { width:56px; height:56px; border-radius:12px; margin:0 auto 12px; display:block; }
+  img[hidden] { display:none; }
+  .ico { font-size:40px; margin:4px 0; }
+  h1 { font-size:22px; margin:8px 0; }
+  p { color:var(--muted); font-size:15px; line-height:1.5; margin:8px 0 20px; }
+  a, button { display:inline-block; border:0; border-radius:12px; background:var(--btn); color:#fff; font-size:15px; font-weight:600; padding:12px 20px; text-decoration:none; cursor:pointer; }
+</style>
+<script>
+  // Thème choisi par l'utilisateur (clé « kddf-theme »), sinon thème du téléphone
+  try {
+    var t = localStorage.getItem("kddf-theme") || "system";
+    var light = t === "light" || (t === "system" && matchMedia("(prefers-color-scheme: light)").matches);
+    document.documentElement.setAttribute("data-theme", light ? "light" : "dark");
+  } catch (e) {}
+</script>
+</head>
+<body>
+  <main>
+    <img src="/logo.png" alt="KDDF Market" width="56" height="56" onerror="this.hidden=true">
+    <div class="ico" aria-hidden="true">📡</div>
+    <h1>Vous êtes hors connexion</h1>
+    <p>Reconnectez-vous à Internet pour parcourir le catalogue et payer en toute sécurité.</p>
+    <button type="button" onclick="location.reload()">Réessayer</button>
+  </main>
+</body>
+</html>
