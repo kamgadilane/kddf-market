@@ -2,10 +2,11 @@
 // Règles de sécurité :
 //  - on ne met JAMAIS en cache les pages privées ni les API (paiements, téléchargements, comptes) ;
 //  - la copie de la page d'accueil est TOUJOURS récupérée SANS cookies (credentials: "omit") : jamais de données d'un compte connecté dans le cache.
-const VERSION = "kddf-v3";
+const VERSION = "kddf-v4";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGES_CACHE = `${VERSION}-pages`;
-const OFFLINE_URL = "/offline";
+const OFFLINE_URL = "/offline.html"; // page autonome (HTML + CSS intégrés) : s'affiche correctement même sans réseau
+const LOGO_URL = "/logo.png";
 const HOME_URL = "/";
 const PRIVATE_PREFIXES = ["/api", "/auth", "/dashboard", "/library", "/admin", "/download", "/login", "/checkout", "/panier", "/litige", "/reset-password", "/mot-de-passe-oublie"];
 
@@ -19,7 +20,11 @@ function cacheAnonymous(url) {
 self.addEventListener("install", (event) => {
   // Page d'accueil + page hors ligne mises en cache dès l'installation. Si le réseau est coupé à ce moment-là,
   // le service worker s'installe quand même (la copie sera refaite à la première visite en ligne).
-  event.waitUntil(Promise.all([cacheAnonymous(HOME_URL), cacheAnonymous(OFFLINE_URL)]).then(() => self.skipWaiting()));
+  event.waitUntil(Promise.all([
+    cacheAnonymous(HOME_URL),
+    cacheAnonymous(OFFLINE_URL),
+    caches.open(STATIC_CACHE).then((c) => c.add(LOGO_URL)).catch(() => undefined), // logo : affiché hors ligne
+  ]).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -45,6 +50,23 @@ self.addEventListener("fetch", (event) => {
         caches.open(STATIC_CACHE).then((c) => c.put(req, copy));
         return res;
       }))
+    );
+    return;
+  }
+
+  // Logo et images optimisées du site (/_next/image) : on montre la copie en cache tout de suite et on la rafraîchit en arrière-plan,
+  // pour qu'elles s'affichent aussi hors ligne (le logo de l'en-tête restait cassé sans réseau).
+  if (url.pathname === LOGO_URL || url.pathname === "/favicon.ico" || url.pathname === "/_next/image") {
+    event.respondWith(
+      caches.open(STATIC_CACHE).then((c) =>
+        c.match(req).then((hit) => {
+          const net = fetch(req).then((res) => {
+            if (res.ok) c.put(req, res.clone());
+            return res;
+          }).catch(() => hit || Response.error());
+          return hit || net;
+        })
+      )
     );
     return;
   }
