@@ -30,7 +30,7 @@ Formule : `frais = arrondi supérieur(prix_total × % / 100) + montant fixe`. Le
 Pourquoi 8 % / 5 % : Fapshi prend 3 % de chaque encaissement et c'est la plateforme qui paie ; ne descendez jamais sous 3 %.
 
 ## Plan gratuit
-Un vendeur gratuit peut avoir **10 produits publiés** en même temps (réglable ; 0 = illimité). Les brouillons ne comptent pas. Les produits déjà publiés ne sont jamais dépubliés par ce réglage. Pro, comptes exemptés et admin : illimité.
+Un vendeur gratuit peut publier **15 produits par mois** (mois calendaire, heure de Douala ; le compteur repart à zéro le 1er de chaque mois ; réglable ; 0 = illimité). Les brouillons ne comptent pas. Dépublier un produit ne libère pas sa place du mois ; republier le même produit le même mois ne coûte pas une deuxième place. Les produits des mois précédents restent en ligne. Les produits déjà publiés ne sont jamais dépubliés par ce réglage. Pro, comptes exemptés et admin : illimité.
 
 ## Où voir l'argent
 - Admin > Tableau de bord : volume, commissions, frais de service encaissés, abonnements Pro, frais de retrait.

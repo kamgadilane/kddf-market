@@ -9,8 +9,10 @@ Faites-les avec `FAPSHI_ENV=sandbox` (argent fictif). Comptes : Vendeur (V), Cli
 - [ ] Admin > Tableau de bord : la carte « Frais de service acheteurs » monte seulement pour les paiements PayPal / cartes / crypto.
 
 ## B. Plan gratuit
-- [ ] Un vendeur de test publie 10 produits ; la tentative d'en publier un 11e affiche un message « limite atteinte » avec la solution (Pro ou dépublier).
-- [ ] Admin > Commissions : passer la limite à 0 → le 11e produit se publie.
+- [ ] Un vendeur de test (plan gratuit) publie 15 produits dans le mois ; le 16e est refusé avec le message « limite du mois atteinte » (Pro, ou attendre le 1er du mois). Le compteur du Catalogue affiche « 15 / 15 produits publiés ce mois-ci ».
+- [ ] Dépublier un produit ne libère pas de place ; republier le même produit ne coûte rien de plus.
+- [ ] Admin > Commissions : passer la limite à 0 → le 16e produit se publie.
+- [ ] Un compte administrateur ne voit pas la bannière « Plan gratuit » dans son Catalogue.
 
 ## C. Cloche et annonces
 - [ ] Après une vente de test, V voit « Nouvelle vente » dans la cloche (point rouge).
@@ -45,13 +47,15 @@ Préparation : un compte vendeur avec identité validée et badge « Grossiste V
 
 ## G. Caméra photo et vidéo (V4.1)
 À faire sur un VRAI téléphone (Android ET iPhone si possible) avec le site en HTTPS, puis sur ordinateur.
-- [ ] Profil : « 📷 Prendre une photo » ouvre la caméra avant dans la page ; accepter l'autorisation ; « Prendre la photo » : l'aperçu apparaît ; Enregistrer : la photo s'affiche. « 📁 Importer » marche aussi.
-- [ ] Nouveau produit physique : photos par caméra (arrière) ou import ; **Vidéo du produit** : « 🎥 Filmer », Démarrer, Arrêter : lecteur d'aperçu ; « Retirer la vidéo » l'enlève.
+- [ ] **Téléphone** : Profil > « 📷 Prendre une photo » ouvre **directement l'application caméra du téléphone** (caméra avant). Prendre la photo, valider avec la coche de l'application : retour sur le site avec l'aperçu. Enregistrer : la photo s'affiche. « 📁 Importer » marche aussi.
+- [ ] **Téléphone** : Nouveau produit physique > photos par l'application caméra (arrière) ; **Vidéo du produit** > « 🎥 Filmer » ouvre le caméscope du téléphone ; filmer, valider avec la coche : le lecteur d'aperçu apparaît ; « Retirer la vidéo » l'enlève.
+- [ ] **Ordinateur** : « 📷 Prendre une photo » ouvre la webcam en plein écran ; « Prendre la photo » ; **coche ✓ verte en haut à droite** pour valider, ou « ↺ Refaire ». Même chose pour « 🎥 Filmer » (arrêt automatique à 30 s).
 - [ ] Publier le produit : la **fiche produit** affiche la vidéo sous les photos et elle se lit.
-- [ ] Vidéo de plus de 30 s (importée) : refusée avec un message ; en filmant, l'arrêt est automatique à 30 s.
+- [ ] Vidéo de plus de 30 s ou de plus de 50 Mo : refusée avec un message qui dit quoi faire.
 - [ ] Commande payée > litige : « Filmer » (ou photo) puis « Envoyer » : « Vidéo enregistrée. Merci. » ; côté **Admin > Litiges**, le lecteur vidéo apparaît et se lit.
-- [ ] Refuser l'accès à la caméra : message clair + bouton « Utiliser l'appareil photo du téléphone » + « Importer » reste possible.
+- [ ] Refuser l'accès à la caméra (ordinateur) : message clair + « Importer un fichier à la place ».
 - [ ] Demande « Grossiste vérifié » : CNI et photo de boutique par caméra ou import.
+- [ ] Vérification d'identité (téléphone) : pour le recto, le verso et « vous avec la carte », **« 📁 Importer » ouvre bien le choix des fichiers/galerie** et « 📷 Prendre une photo » ouvre l'application caméra. Le message « Il manque : … » disparaît quand tout est rempli.
 
 ## Si un test échoue
 Notez le message exact (et la capture) : Admin > Erreurs et Vercel > Logs donnent la cause. Le contrôle `supabase/verifier-installation.sql` doit afficher « OK » partout.

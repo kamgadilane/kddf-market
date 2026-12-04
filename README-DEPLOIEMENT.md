@@ -75,7 +75,8 @@ Le client reçoit son code **KDDF-XXXX** sur l'écran de confirmation, et peut s
 3. Sur Android (Chrome) : bouton **« Installer l'application KDDF Market »** en bas du site, ou menu ⋮ → *Ajouter à l'écran d'accueil*.
 4. Vérifiez que la tâche planifiée apparaît dans Vercel → *Settings → Cron Jobs* (tous les jours à 03:00 UTC ; limite du plan gratuit : 1 exécution par jour, c'est ce qui est configuré).
 
-## Mise à jour d'un site déjà en ligne (vers la V4.1)
+## Mise à jour d'un site déjà en ligne (vers la V4.2)
+Depuis la V4.1 : suivez `MISE-A-JOUR-V4-2.md` (1 seul fichier SQL : `supabase/mise-a-jour-limite-mensuelle.sql`, puis le code).
 Depuis la V4.0 : suivez `MISE-A-JOUR-V4-1.md` (1 seul fichier SQL : `supabase/mise-a-jour-camera.sql`, puis le code).
 Depuis la V3.9 : suivez `MISE-A-JOUR-V4-0.md` (1 seul fichier SQL : `supabase/mise-a-jour-gros.sql`, puis le code). Depuis une version plus ancienne :
 Suivez `MISE-A-JOUR-V3-9.md` : 1) Supabase : lancer `supabase/mise-a-jour-finale.sql` (si jamais fait) puis `supabase/mise-a-jour-identite.sql` ; 2) `supabase/verifier-installation.sql` (tout « OK ») ; 3) remplacer les fichiers sur GitHub (Vercel redéploie) ; 4) variables facultatives « Éditeur du site » dans Vercel (liste dans `.env.example`) ; 5) tests de `TEST-REEL.md`.
