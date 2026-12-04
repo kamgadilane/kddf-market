@@ -35,7 +35,7 @@ export default function DisputePhotoForm({ orderId, label, mode = "dispute" }: {
     const up = await supabase.storage.from("disputes").upload(path, small, { contentType: mime });
     if (up.error) {
       setBusy(false);
-      setMsg({ ok: false, text: isVideo ? "Envoi impossible (vidéo de 25 Mo maximum, 30 secondes)." : "Envoi impossible (photo JPG/PNG de 4 Mo maximum)." });
+      setMsg({ ok: false, text: isVideo ? "Envoi impossible (vidéo de 50 Mo maximum, 30 secondes)." : "Envoi impossible (photo JPG/PNG de 4 Mo maximum)." });
       return;
     }
     // mode "order" : photo du colis avant envoi (vendeur) / du produit reçu (acheteur), sans litige ; mode "dispute" : preuve d'un litige ouvert
