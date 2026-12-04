@@ -64,7 +64,7 @@ export default async function Conditions() {
           <li>Commission de la plateforme sur le prix des articles (hors livraison) : {percentText(t.normalPercent)} actuellement, {percentText(t.proPercent)} pour les vendeurs Pro. Elle peut évoluer ; le taux appliqué à une vente est celui en vigueur au moment du paiement. Si vous recrutez un affilié, sa part (choisie par produit) est prélevée sur la vente.</li>
           <li>Le paiement d&apos;un produit digital est disponible après 24 heures ; celui d&apos;un produit physique après confirmation de réception (ou 7 jours après la livraison sans litige), et jamais avant 7 jours après le paiement. Il est bloqué tant qu&apos;un litige est ouvert.</li>
           <li>Retrait : minimum 1 000 FCFA, frais de {percentText(t.withdrawalFeePercent)} (minimum {formatFcfa(t.withdrawalFeeMin)}) ; option « express » avec un supplément de {percentText(t.expressFeePercent)}. Les retraits sont validés par l&apos;équipe, généralement sous 48 heures ouvrées.</li>
-          <li>Plan gratuit : jusqu&apos;à {limit === 0 ? "un nombre illimité de" : limit} produits publiés. L&apos;abonnement Pro ({formatFcfa(t.proPrice)} pour 30 jours, non renouvelé automatiquement) supprime cette limite et réduit la commission.</li>
+          <li>Plan gratuit : jusqu&apos;à {limit === 0 ? "un nombre illimité de" : limit} produits publiés par mois (le compteur repart à zéro le 1er de chaque mois ; les produits déjà publiés restent en ligne). L&apos;abonnement Pro ({formatFcfa(t.proPrice)} pour 30 jours, non renouvelé automatiquement) supprime cette limite et réduit la commission.</li>
           <li>Le vendeur est responsable de ses obligations fiscales et légales liées à son activité.</li>
         </ul>
       </section>
