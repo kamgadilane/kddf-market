@@ -125,7 +125,7 @@ export async function setServiceFees(fd: FormData): Promise<void> {
   done("ok=frais");
 }
 
-/** Nombre de produits publiés autorisés au plan gratuit (0 = illimité). */
+/** Nombre de produits publiés PAR MOIS autorisés au plan gratuit (0 = illimité). */
 export async function setFreeProductLimit(fd: FormData): Promise<void> {
   const value = Number(formString(fd, "limit").replace(/\s/g, "").trim());
   if (!Number.isInteger(value) || value < 0 || value > 1000) redirect(`${PAGE}?err=limite`);
