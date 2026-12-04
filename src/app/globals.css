@@ -84,6 +84,9 @@ html[data-theme="light"] .menu-drawer { background-color: #FFFFFF; box-shadow: -
 html[data-theme="light"] .bg-ink-900, html[data-theme="light"] .bg-ink-800 { background-color: #F1F5F9; }
 html[data-theme="light"] .glass, html[data-theme="light"] .card-float { background-color: rgba(255,255,255,.85); border-color: rgba(15,23,42,.10); box-shadow: 0 1px 2px rgba(15,23,42,.04); }
 html[data-theme="light"] .btn-ghost { color: #1E293B; border-color: rgba(15,23,42,.20); }
+/* Bouton « Aide » flottant : fond sombre ET texte clair dans les deux thèmes (le texte devenait sombre sur fond sombre en thème clair) */
+html[data-theme="light"] .support-fab { background-color: #0F172A; color: #FFFFFF; border-color: rgba(255,255,255,.15); }
+html[data-theme="light"] .support-fab:hover { color: #FFFFFF; border-color: #6366F1; }
 html[data-theme="light"] .btn-ghost:hover { background-color: rgba(15,23,42,.06); }
 html[data-theme="light"] .input { background-color: #FFFFFF; color: #0F172A; border-color: rgba(15,23,42,.20); }
 html[data-theme="light"] .input::placeholder { color: #94A3B8; }
