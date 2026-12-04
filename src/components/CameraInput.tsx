@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import {
   IMAGE_MIMES,
   MAX_VIDEO_BYTES,
@@ -10,14 +11,17 @@ import {
   extForMime,
   isVideoMime,
   pickRecorderMime,
+  prefersNativeCamera,
   videoMimeOf,
   videoProblem,
 } from "@/lib/media";
 
 /**
  * Choix d'une photo (ou d'une vidéo) : « Prendre une photo », « Filmer » avec la caméra, ou « Importer » depuis l'appareil.
- * - La caméra s'ouvre DANS la page (ordinateur et téléphone). Si le navigateur ne le permet pas, on bascule sur l'appareil photo natif du téléphone.
- * - Les vidéos sont enregistrées à faible débit (environ 4 Mo pour 30 secondes) : elles passent dans le plan gratuit.
+ * - SUR TÉLÉPHONE / TABLETTE : « Prendre une photo » et « Filmer » ouvrent directement l'application caméra de l'appareil
+ *   (qui propose elle-même la coche pour valider puis ramène sur le site).
+ * - SUR ORDINATEUR : la webcam s'ouvre dans la page, avec un aperçu et une coche ✓ en haut à droite pour valider (ou « Refaire »).
+ * - Les vidéos de la webcam sont enregistrées à faible débit (environ 4 Mo pour 30 secondes).
  * - Le composant ne fait QUE choisir le fichier : la vérification, la compression et l'envoi restent dans le formulaire parent.
  */
 interface Props {
@@ -107,9 +111,10 @@ export default function CameraInput({ id, kind = "image", multiple = false, disa
 
   function openCamera(mode: "photo" | "video"): void {
     setError("");
-    const canStream = typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia && (mode === "photo" || typeof MediaRecorder !== "undefined");
-    if (canStream) setOpen(mode);
-    else openNative(mode); // navigateur trop ancien : appareil photo du téléphone
+    const native = prefersNativeCamera(navigator.userAgent, navigator.maxTouchPoints ?? 0, window.matchMedia?.("(pointer: coarse)").matches ?? false);
+    const canStream = !!navigator.mediaDevices?.getUserMedia && (mode === "photo" || typeof MediaRecorder !== "undefined");
+    if (native || !canStream) openNative(mode); // téléphone : application caméra de l'appareil
+    else setOpen(mode); // ordinateur : webcam dans la page
   }
 
   function openNative(mode: "photo" | "video"): void {
@@ -184,6 +189,9 @@ function CameraModal({ mode, initialFacing, maxSeconds, onFile, onClose, onFallb
   const [recording, setRecording] = useState(false);
   const [seconds, setSeconds] = useState(0);
   const [err, setErr] = useState("");
+  // Photo ou vidéo prise, en attente de validation (coche ✓ en haut à droite)
+  const [shot, setShot] = useState<{ file: File; url: string; video: boolean } | null>(null);
+  useEffect(() => () => { if (shot) URL.revokeObjectURL(shot.url); }, [shot]);
 
   // Ouvre la caméra (et la referme proprement au changement de caméra ou à la fermeture)
   useEffect(() => {
@@ -262,8 +270,10 @@ function CameraModal({ mode, initialFacing, maxSeconds, onFile, onClose, onFallb
     if (!ctx) return;
     ctx.drawImage(v, 0, 0, c.width, c.height);
     c.toBlob((b) => {
-      if (b) onFile(new File([b], `photo-${Date.now()}.jpg`, { type: "image/jpeg" }));
-      else setErr("La photo n'a pas pu être créée. Réessayez ou utilisez « Importer ».");
+      if (b) {
+        const f = new File([b], `photo-${Date.now()}.jpg`, { type: "image/jpeg" });
+        setShot({ file: f, url: URL.createObjectURL(f), video: false });
+      } else setErr("La photo n'a pas pu être créée. Réessayez ou utilisez « Importer ».");
     }, "image/jpeg", 0.9);
   }
 
@@ -290,7 +300,8 @@ function CameraModal({ mode, initialFacing, maxSeconds, onFile, onClose, onFallb
         setErr("La vidéo est vide. Réessayez.");
         return;
       }
-      onFile(new File([blob], `video-${Date.now()}.${extForMime(type)}`, { type }));
+      const f = new File([blob], `video-${Date.now()}.${extForMime(type)}`, { type });
+      setShot({ file: f, url: URL.createObjectURL(f), video: true });
     };
     rec.start(1000);
     recRef.current = rec;
@@ -298,35 +309,64 @@ function CameraModal({ mode, initialFacing, maxSeconds, onFile, onClose, onFallb
     setRecording(true);
   }
 
-  return (
-    <div role="dialog" aria-modal="true" aria-label={mode === "photo" ? "Prendre une photo" : "Filmer"} className="fixed inset-0 z-[100] flex flex-col bg-black/95 p-4">
-      <div className="flex items-center justify-between text-sm text-white">
-        <span className="font-semibold">{mode === "photo" ? "📷 Prendre une photo" : "🎥 Filmer"}</span>
-        {recording && <span role="timer" className="rounded-full bg-red-600 px-3 py-1 text-xs font-bold">● {seconds} s / {maxSeconds} s</span>}
-        <button type="button" className="rounded-full bg-white/10 px-3 py-1 text-xs" onClick={cancel} aria-label="Fermer la caméra">✕ Fermer</button>
+  const pill = "rounded-full bg-white/15 px-4 py-2 text-sm font-medium text-white transition hover:bg-white/25 disabled:opacity-40";
+  const modal = (
+    <div role="dialog" aria-modal="true" aria-label={mode === "photo" ? "Prendre une photo" : "Filmer"} className="fixed inset-0 z-[1000] flex flex-col bg-black p-3 text-white sm:p-4">
+      <div className="flex items-center justify-between gap-3">
+        <button type="button" className={pill} onClick={cancel} aria-label="Fermer la caméra">✕ Fermer</button>
+        {recording ? (
+          <span role="timer" className="rounded-full bg-red-600 px-3 py-1 text-xs font-bold">● {seconds} s / {maxSeconds} s</span>
+        ) : (
+          <span className="text-sm font-semibold">{shot ? "Cela vous convient ?" : mode === "photo" ? "📷 Prendre une photo" : "🎥 Filmer"}</span>
+        )}
+        {shot ? (
+          <button type="button" onClick={() => onFile(shot.file)} aria-label="Valider" title="Valider"
+            className="flex h-11 w-11 items-center justify-center rounded-full bg-emerald-500 text-2xl font-bold text-white shadow-lg transition hover:bg-emerald-400">✓</button>
+        ) : (
+          <span className="h-11 w-11" aria-hidden />
+        )}
       </div>
 
       <div className="relative my-3 flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-2xl bg-black">
-        <video ref={videoRef} playsInline muted autoPlay className="max-h-full max-w-full" style={facing === "user" ? { transform: "scaleX(-1)" } : undefined} />
-        {!ready && !err && <p className="absolute text-sm text-zinc-300">Ouverture de la caméra… acceptez l&apos;autorisation si votre navigateur la demande.</p>}
+        {/* Caméra en direct (cachée pendant la validation, mais gardée ouverte pour « Refaire ») */}
+        <video ref={videoRef} playsInline muted autoPlay disablePictureInPicture controlsList="nofullscreen noremoteplayback"
+          className={`max-h-full max-w-full object-contain ${shot ? "hidden" : ""}`} style={facing === "user" ? { transform: "scaleX(-1)" } : undefined} />
+        {shot && (shot.video ? (
+          <video src={shot.url} controls playsInline autoPlay loop disablePictureInPicture className="max-h-full max-w-full object-contain" />
+        ) : (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={shot.url} alt="Photo prise" className="max-h-full max-w-full object-contain" />
+        ))}
+        {!ready && !err && !shot && <p className="absolute px-6 text-center text-sm text-zinc-300">Ouverture de la caméra… acceptez l&apos;autorisation si votre navigateur la demande.</p>}
         {err && (
-          <div className="absolute inset-x-4 space-y-3 rounded-xl bg-black/80 p-4 text-center text-sm text-red-200">
+          <div className="absolute inset-x-4 space-y-3 rounded-xl bg-black/85 p-4 text-center text-sm text-red-200">
             <p role="alert">{err}</p>
-            <button type="button" className="btn-ghost" onClick={onFallback}>Utiliser l&apos;appareil photo du téléphone</button>
+            <button type="button" className={pill} onClick={onFallback}>Importer un fichier à la place</button>
           </div>
         )}
       </div>
 
-      <div className="flex items-center justify-center gap-4 pb-2">
-        <button type="button" className="btn-ghost" disabled={recording} onClick={() => setFacing(facing === "user" ? "environment" : "user")}>🔄 Changer de caméra</button>
-        {mode === "photo" ? (
-          <button type="button" className="btn-primary" disabled={!ready} onClick={snap}>Prendre la photo</button>
-        ) : recording ? (
-          <button type="button" className="btn-primary" onClick={stopRecording}>⏹ Arrêter</button>
+      <div className="flex items-center justify-center gap-3 pb-2">
+        {shot ? (
+          <>
+            <button type="button" className={pill} onClick={() => setShot(null)}>↺ Refaire</button>
+            <button type="button" className="rounded-full bg-emerald-500 px-5 py-2 text-sm font-semibold text-white hover:bg-emerald-400" onClick={() => onFile(shot.file)}>✓ Utiliser {shot.video ? "cette vidéo" : "cette photo"}</button>
+          </>
         ) : (
-          <button type="button" className="btn-primary" disabled={!ready} onClick={startRecording}>⏺ Démarrer</button>
+          <>
+            <button type="button" className={pill} disabled={recording} onClick={() => setFacing(facing === "user" ? "environment" : "user")}>🔄 Changer de caméra</button>
+            {mode === "photo" ? (
+              <button type="button" className="rounded-full bg-indigo-500 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-40" disabled={!ready} onClick={snap}>Prendre la photo</button>
+            ) : recording ? (
+              <button type="button" className="rounded-full bg-red-600 px-5 py-2 text-sm font-semibold text-white hover:bg-red-500" onClick={stopRecording}>⏹ Arrêter</button>
+            ) : (
+              <button type="button" className="rounded-full bg-indigo-500 px-5 py-2 text-sm font-semibold text-white hover:bg-indigo-400 disabled:opacity-40" disabled={!ready} onClick={startRecording}>⏺ Démarrer</button>
+            )}
+          </>
         )}
       </div>
     </div>
   );
+  // Affichée à la racine de la page : sinon un parent « verre dépoli » (backdrop-filter) la coince dans sa carte
+  return createPortal(modal, document.body);
 }
