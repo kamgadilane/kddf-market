@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { compressImage } from "@/lib/imageCompress";
 import { explainError } from "@/lib/errors";
+import CameraInput from "@/components/CameraInput";
 
 const MAX_VIDEO_BYTES = 25 * 1024 * 1024; // limite du stockage « identity »
 
@@ -67,20 +68,23 @@ export default function IdentityForm({ userId }: { userId: string }) {
       </ol>
       <div>
         <label className="label" htmlFor="id-front">Recto de la carte (photo)</label>
-        <input id="id-front" type="file" accept="image/*" capture="environment" className="input" onChange={(e) => setFront(e.target.files?.[0] ?? null)} required />
+        <CameraInput id="id-front" onPick={(f) => setFront(f[0] ?? null)} />
       </div>
       <div>
         <label className="label" htmlFor="id-back">Verso de la carte (photo)</label>
-        <input id="id-back" type="file" accept="image/*" capture="environment" className="input" onChange={(e) => setBack(e.target.files?.[0] ?? null)} required />
+        <CameraInput id="id-back" onPick={(f) => setBack(f[0] ?? null)} />
       </div>
       <div>
         <label className="label" htmlFor="id-selfie">Vous avec votre carte (vidéo de 10 s ou photo)</label>
-        <input id="id-selfie" type="file" accept="video/*,image/*" capture="user" className="input" onChange={(e) => setSelfie(e.target.files?.[0] ?? null)} required />
-        <p className="mt-1 text-xs text-zinc-500">Vidéo : 25 Mo maximum. Sur téléphone, le bouton ouvre directement la caméra avant.</p>
+        <CameraInput id="id-selfie" kind="image-video" facing="user" maxSeconds={15} maxVideoBytes={MAX_VIDEO_BYTES} onPick={(f) => setSelfie(f[0] ?? null)} />
+        <p className="mt-1 text-xs text-zinc-500">Choisissez : prendre une photo ou filmer (caméra avant), ou importer un fichier de votre appareil. Vidéo : 25 Mo et 15 secondes maximum.</p>
       </div>
       <p className="rounded-xl bg-white/5 px-4 py-3 text-xs text-zinc-400">
         Vos documents sont stockés dans un espace privé, vus uniquement par vous et l&apos;administrateur, et servent uniquement à vérifier que vous êtes une vraie personne. Ils ne sont jamais affichés sur le site.
       </p>
+      {(!front || !back || !selfie) && (
+        <p className="text-xs text-amber-300">Il manque : {[!front && "le recto", !back && "le verso", !selfie && "la photo ou vidéo de vous avec la carte"].filter(Boolean).join(", ")}.</p>
+      )}
       <button className="btn-primary w-full" disabled={busy || !front || !back || !selfie}>{busy ? "Envoi en cours… (ne fermez pas la page)" : "Envoyer pour vérification"}</button>
       {msg && <p role="status" className={`whitespace-pre-line text-sm ${msg.ok ? "text-jade-soft" : "text-red-300"}`}>{msg.text}</p>}
     </form>
