@@ -2,10 +2,11 @@
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 import { quoteMessage, whatsappUrl } from "@/lib/wholesale";
-import { t } from "@/lib/translations";
+import { useT } from "@/components/LangProvider";
 
 /** « Demander un devis grossiste » : enregistre la demande puis ouvre le WhatsApp du vendeur avec un message pré-rempli. */
 export default function WholesaleQuoteButton({ productId, title, loggedIn }: { productId: string; title: string; loggedIn: boolean }) {
+  const t = useT();
   const [qty, setQty] = useState(10);
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
