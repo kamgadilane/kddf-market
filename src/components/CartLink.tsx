@@ -2,9 +2,10 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { readCart } from "@/lib/cart";
-import { t } from "@/lib/translations";
+import { useT } from "@/components/LangProvider";
 
 export default function CartLink() {
+  const t = useT();
   const [n, setN] = useState(0);
   useEffect(() => {
     const sync = () => setN(readCart().length);
