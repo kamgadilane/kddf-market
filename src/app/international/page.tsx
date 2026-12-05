@@ -1,11 +1,13 @@
 import WaitlistForm from "@/components/WaitlistForm";
 import { COUNTRIES } from "@/lib/currency";
 import { PAYMENT_METHODS } from "@/lib/payments";
-import { t } from "@/lib/translations";
+import { getLang } from "@/lib/lang";
+import { t as translate, type TranslationKey } from "@/lib/translations";
 
 export const metadata = { title: "International" };
 
 export default function InternationalPage() {
+  const t = (key: TranslationKey, vars?: Record<string, string | number>): string => translate(key, vars, getLang());
   return (
     <div className="space-y-6">
       <header className="space-y-2">
