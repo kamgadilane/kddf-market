@@ -71,7 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <InstallPrompt />
         <WelcomePosters />
         <main className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 sm:px-6">{children}</main>
-        <footer className="space-y-4 border-t border-white/5 px-4 py-8 text-center text-xs text-zinc-500">
+        <footer className="space-y-4 border-t border-white/5 px-4 pb-24 pt-8 text-center text-xs text-zinc-500">
           <InstallButton />
           <p className="flex flex-wrap justify-center gap-x-4 gap-y-1">
             <Link href="/suivre-commande" className="underline hover:text-white">{t("footer.trackOrder", undefined, lang)}</Link>
