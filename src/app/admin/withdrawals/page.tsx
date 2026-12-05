@@ -42,10 +42,10 @@ export default async function AdminWithdrawals({ searchParams }: { searchParams:
                   <span className="text-xs text-zinc-500">({new Date(w.created_at).toLocaleString("fr-FR")})</span>
                 </p>
                 <div className="flex flex-wrap gap-2">
-                  <form action={processWithdrawal} className="flex gap-2">
+                  <form action={processWithdrawal} className="flex w-full flex-wrap gap-2 sm:w-auto sm:flex-nowrap">
                     <input type="hidden" name="id" value={w.id} />
                     <input type="hidden" name="result" value="paid" />
-                    <input name="note" placeholder="Note (réf. du transfert)" className="input !w-52 !py-2" />
+                    <input name="note" placeholder="Note (réf. du transfert)" aria-label="Note (référence du transfert)" className="input min-w-0 flex-1 !py-2 sm:!w-52 sm:flex-none" />
                     <button className="btn-jade !px-3 !py-2">Approuver (payé)</button>
                   </form>
                   <form action={processWithdrawal}>
