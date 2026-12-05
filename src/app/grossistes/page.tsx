@@ -9,7 +9,8 @@ import { asRows, asRow } from "@/lib/db";
 import { formatFcfa } from "@/lib/money";
 import { MAIN_CITIES } from "@/lib/currency";
 import { WHOLESALE_RATES, type WholesaleProduct } from "@/lib/wholesale";
-import { t } from "@/lib/translations";
+import { getLang } from "@/lib/lang";
+import { t as translate, type TranslationKey } from "@/lib/translations";
 import { saveWholesale, setRequestStatus } from "./actions";
 
 export const dynamic = "force-dynamic";
@@ -34,6 +35,7 @@ interface MeJoined {
 }
 
 export default async function WholesalePage({ searchParams }: { searchParams: { ville?: string; erreur?: string } }) {
+  const t = (key: TranslationKey, vars?: Record<string, string | number>): string => translate(key, vars, getLang());
   // 2 requêtes de données au maximum (la liste publique + l'espace du grossiste connecté)
   const supabase = createClient();
   const user = await getSessionUser();
