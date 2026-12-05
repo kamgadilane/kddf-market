@@ -1,4 +1,7 @@
 import { LEGAL_LINKS } from "@/lib/legal";
+import LangProvider from "@/components/LangProvider";
+import { getLang } from "@/lib/lang";
+import { LEGAL_KEYS, t } from "@/lib/translations";
 import type { Metadata, Viewport } from "next";
 import { Sora, DM_Sans } from "next/font/google";
 import "./globals.css";
@@ -58,9 +61,11 @@ export const viewport: Viewport = {
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
+  const lang = getLang();
   return (
-    <html lang="fr">
+    <html lang={lang}>
       <body className={`${display.variable} ${body.variable} font-sans min-h-screen`}>
+        <LangProvider lang={lang}>
         <Navbar />
         <PwaRegister />
         <InstallPrompt />
@@ -69,16 +74,18 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <footer className="space-y-4 border-t border-white/5 px-4 py-8 text-center text-xs text-zinc-500">
           <InstallButton />
           <p className="flex flex-wrap justify-center gap-x-4 gap-y-1">
-            <Link href="/suivre-commande" className="underline hover:text-white">Suivre ma commande</Link>
-            <Link href="/services" className="underline hover:text-white">Services pour vendeurs</Link>
-            <Link href="/support" className="underline hover:text-white">Aide et support</Link>
+            <Link href="/suivre-commande" className="underline hover:text-white">{t("footer.trackOrder", undefined, lang)}</Link>
+            <Link href="/services" className="underline hover:text-white">{t("footer.sellerServices", undefined, lang)}</Link>
+            <Link href="/support" className="underline hover:text-white">{t("footer.helpSupport", undefined, lang)}</Link>
+            <Link href="/parametres" className="underline hover:text-white">{t("nav.settings", undefined, lang)}</Link>
             <WelcomeGuideButton />
           </p>
           <p className="flex flex-wrap justify-center gap-x-4 gap-y-1">
-            {LEGAL_LINKS.map((l) => <Link key={l.href} href={l.href} className="underline hover:text-white">{l.label}</Link>)}
+            {LEGAL_LINKS.map((l) => <Link key={l.href} href={l.href} className="underline hover:text-white">{LEGAL_KEYS[l.href] ? t(LEGAL_KEYS[l.href], undefined, lang) : l.label}</Link>)}
           </p>
-          <p>© {new Date().getFullYear()} {name} — Paiements sécurisés</p>
+          <p>© {new Date().getFullYear()} {name} — {t("footer.secure", undefined, lang)}</p>
         </footer>
+        </LangProvider>
       </body>
     </html>
   );
