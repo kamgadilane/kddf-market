@@ -23,3 +23,12 @@
 2. Langue → English : le titre devient « Settings », le menu passe en anglais ; Français : retour.
 3. Thème → Clair / Sombre : change tout de suite ; le bouton rond (en bas à gauche) suit.
 4. À propos : la version affichée est 4.3.0.
+
+## Correctifs V4.3.1 (5 déc.)
+- **Admin > Commissions** : le bloc « Prévenir les vendeurs ? » est lisible en thème clair. Plusieurs autres couleurs de texte pâles (rouge, ambre, vert) étaient aussi illisibles en thème clair : corrigées pour tout le site.
+- **Admin > Produits à valider, Retraits, Comptes exemptés** : le champ « Motif du refus » / « Note » et le bouton ne dépassent plus de l'écran du téléphone.
+- **Pages d'erreur** (« Oups », 404) : « Réessayer » recharge vraiment la page depuis le serveur ; « Accueil » et « Signaler ce problème » sont de vrais liens du navigateur (ils marchent même si la page est bloquée).
+- **Supprimer mon compte** : bouton rouge ; au clic, une fenêtre d'avertissement (« Cette action est irréversible »), la liste des conséquences, et la confirmation en tapant SUPPRIMER. Le focus est sur « Annuler ».
+- Pied de page : plus de liens cachés derrière le bouton « Aide ».
+- **Aucun SQL.** Version 4.3.1.
+
