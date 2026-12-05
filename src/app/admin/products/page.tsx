@@ -55,10 +55,10 @@ export default async function AdminProducts({ searchParams }: { searchParams: { 
                       <input type="hidden" name="decision" value="approved" />
                       <button className="btn-jade !px-3 !py-2">Approuver</button>
                     </form>
-                    <form action={moderateProduct} className="flex gap-2">
+                    <form action={moderateProduct} className="flex w-full flex-wrap gap-2 sm:w-auto sm:flex-nowrap">
                       <input type="hidden" name="id" value={p.id} />
                       <input type="hidden" name="decision" value="rejected" />
-                      <input name="note" placeholder="Motif du refus (facultatif)" className="input !w-56 !py-2" maxLength={200} />
+                      <input name="note" placeholder="Motif du refus (facultatif)" aria-label="Motif du refus (facultatif)" className="input min-w-0 flex-1 !py-2 sm:!w-56 sm:flex-none" maxLength={200} />
                       <button className="btn-ghost !px-3 !py-2 text-red-300">Refuser</button>
                     </form>
                   </div>
