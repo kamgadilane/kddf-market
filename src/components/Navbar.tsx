@@ -8,11 +8,15 @@ import MobileMenu, { type MobileMenuItem } from "@/components/MobileMenu";
 import QuickSearch from "@/components/QuickSearch";
 import NotificationBell from "@/components/NotificationBell";
 import { searchItems } from "@/lib/siteMap";
+import { getLang } from "@/lib/lang";
+import { t as tt } from "@/lib/translations";
 
 export default async function Navbar() {
   const supabase = createClient();
   const { data } = await supabase.auth.getUser();
   const name = process.env.NEXT_PUBLIC_APP_NAME || "KDDF Market";
+  const lang = getLang();
+  const tr = (key: Parameters<typeof tt>[0], vars?: Record<string, string | number>): string => tt(key, vars, lang);
 
   // Le lien "Admin" n'apparaît que pour le compte administrateur (profiles.role = 'admin')
   let isAdmin = false;
@@ -22,15 +26,15 @@ export default async function Navbar() {
   }
 
   // Les options rangées dans le "classeur" (menu mobile)
-  const items: MobileMenuItem[] = [{ href: "/grossistes", label: "Grossistes", icon: "📦" }];
+  const items: MobileMenuItem[] = [{ href: "/grossistes", label: tr("nav.wholesale"), icon: "📦" }];
   if (data.user) {
-    if (isAdmin) items.push({ href: "/admin", label: "Admin", icon: "🛡️" });
-    items.push({ href: "/library", label: "Mes achats", icon: "📚" });
-    items.push({ href: "/securite", label: "Sécurité du compte", icon: "🔐" });
-    items.push({ href: "/dashboard", label: "Espace créateur", icon: "📊", primary: true });
+    if (isAdmin) items.push({ href: "/admin", label: tr("nav.admin"), icon: "🛡️" });
+    items.push({ href: "/library", label: tr("nav.myPurchases"), icon: "📚" });
+    items.push({ href: "/securite", label: tr("nav.accountSecurity"), icon: "🔐" });
+    items.push({ href: "/dashboard", label: tr("nav.creatorSpace"), icon: "📊", primary: true });
   } else {
-    items.push({ href: "/login", label: "Connexion", icon: "🔑" });
-    items.push({ href: "/login?mode=signup", label: "Vendre sur " + name, icon: "🚀", primary: true });
+    items.push({ href: "/login", label: tr("nav.login"), icon: "🔑" });
+    items.push({ href: "/login?mode=signup", label: tr("nav.sellOn", { name }), icon: "🚀", primary: true });
   }
 
   const searchable = searchItems(!!data.user, isAdmin);
@@ -47,22 +51,23 @@ export default async function Navbar() {
           <CountrySelector />
           <QuickSearch items={searchable} variant="desktop" />
           {data.user && <NotificationBell variant="desktop" />}
-          <Link href="/grossistes" className="btn-ghost !px-3 !py-2">Grossistes</Link>
+          <Link href="/grossistes" className="btn-ghost !px-3 !py-2">{tr("nav.wholesale")}</Link>
           <CartLink />
+          <Link href="/parametres" className="btn-ghost !px-3 !py-2" aria-label={tr("nav.settings")} title={tr("nav.settings")}>⚙️</Link>
           {data.user ? (
             <>
-              {isAdmin && <Link href="/admin" className="btn-ghost !px-3 !py-2">Admin</Link>}
-              <Link href="/library" className="btn-ghost !px-3 !py-2">Mes achats</Link>
-              <Link href="/securite" className="btn-ghost !px-3 !py-2" aria-label="Sécurité du compte" title="Sécurité du compte">🔐</Link>
-              <Link href="/dashboard" className="btn-primary !px-3 !py-2">Espace créateur</Link>
+              {isAdmin && <Link href="/admin" className="btn-ghost !px-3 !py-2">{tr("nav.admin")}</Link>}
+              <Link href="/library" className="btn-ghost !px-3 !py-2">{tr("nav.myPurchases")}</Link>
+              <Link href="/securite" className="btn-ghost !px-3 !py-2" aria-label={tr("nav.accountSecurity")} title={tr("nav.accountSecurity")}>🔐</Link>
+              <Link href="/dashboard" className="btn-primary !px-3 !py-2">{tr("nav.creatorSpace")}</Link>
               <form action="/auth/signout" method="post">
-                <button className="btn-ghost !px-3 !py-2" aria-label="Se déconnecter">Quitter</button>
+                <button className="btn-ghost !px-3 !py-2" aria-label={tr("nav.signOut")}>{tr("nav.quit")}</button>
               </form>
             </>
           ) : (
             <>
-              <Link href="/login" className="btn-ghost !px-3 !py-2">Connexion</Link>
-              <Link href="/login?mode=signup" className="btn-primary !px-3 !py-2">Vendre</Link>
+              <Link href="/login" className="btn-ghost !px-3 !py-2">{tr("nav.login")}</Link>
+              <Link href="/login?mode=signup" className="btn-primary !px-3 !py-2">{tr("nav.sell")}</Link>
             </>
           )}
         </div>
