@@ -1,12 +1,13 @@
 "use client";
 import { useState } from "react";
 import { COUNTRIES, DEFAULT_COUNTRY, type Country } from "@/lib/currency";
-import { t } from "@/lib/translations";
+import { useT } from "@/components/LangProvider";
 import WaitlistForm from "@/components/WaitlistForm";
 
 /** Sélecteur de pays en haut du site : Cameroun actif, les autres ouvrent une liste d'attente.
  *  inline = true (menu mobile) : la liste s'affiche dans le flux, sur toute la largeur, au lieu de flotter sur le côté. */
 export default function CountrySelector({ inline = false }: { inline?: boolean }) {
+  const t = useT();
   const [open, setOpen] = useState(false);
   const [soon, setSoon] = useState<Country | null>(null);
   const current = COUNTRIES.find((c) => c.code === DEFAULT_COUNTRY) ?? COUNTRIES[0];
