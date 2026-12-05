@@ -25,6 +25,8 @@ body {
   .btn-primary { @apply btn bg-volt text-white hover:bg-volt-deep hover:shadow-glow; }
   .btn-ghost { @apply btn border border-white/15 text-zinc-100 hover:bg-white/10; }
   .btn-jade { @apply btn bg-jade text-ink-950 hover:bg-jade-soft; }
+  /* Bouton d'action dangereuse (suppression) : toujours rouge vif, texte blanc, dans les deux thèmes */
+  .btn-danger { @apply btn bg-red-600 text-white hover:bg-red-700 disabled:opacity-50; }
   .input {
     @apply min-h-[44px] w-full rounded-xl border border-white/10 bg-ink-900/80 px-4 py-3 text-base text-white sm:text-sm placeholder:text-zinc-500 outline-none transition focus:border-volt focus:ring-2 focus:ring-volt/30;
   }
@@ -72,8 +74,11 @@ html[data-theme="light"] .text-zinc-500 { color: #64748B; }
 html[data-theme="light"] .text-zinc-600 { color: #94A3B8; }
 html[data-theme="light"] .text-volt-soft { color: #4338CA; }
 html[data-theme="light"] .text-jade-soft { color: #047857; }
-html[data-theme="light"] .text-red-300, html[data-theme="light"] .text-red-200 { color: #B91C1C; }
-html[data-theme="light"] .text-amber-300, html[data-theme="light"] .text-amber-200 { color: #B45309; }
+html[data-theme="light"] .text-red-300, html[data-theme="light"] .text-red-200, html[data-theme="light"] .text-red-100 { color: #B91C1C; }
+html[data-theme="light"] .text-red-400 { color: #DC2626; }
+html[data-theme="light"] .text-amber-300, html[data-theme="light"] .text-amber-200, html[data-theme="light"] .text-amber-400, html[data-theme="light"] .hover\:text-amber-300:hover { color: #B45309; }
+html[data-theme="light"] .text-amber-100 { color: #78350F; }
+html[data-theme="light"] .text-emerald-300 { color: #047857; }
 html[data-theme="light"] .text-orange-300, html[data-theme="light"] .text-orange-100 { color: #C2410C; }
 html[data-theme="light"] [class*="border-white"] { border-color: rgba(15,23,42,.14); }
 html[data-theme="light"] [class*="divide-white"] > :not([hidden]) ~ :not([hidden]) { border-color: rgba(15,23,42,.10); }
@@ -107,3 +112,7 @@ html[data-theme="light"] .bg-jade.text-white, html[data-theme="light"] .bg-orang
 html[data-theme="light"] .theme-pop { background-color: #FFFFFF; color: #0F172A; border-color: rgba(15,23,42,.15); }
 html[data-theme="light"] .theme-opt { border-color: rgba(15,23,42,.15); }
 html[data-theme="light"] .theme-opt:hover { background-color: rgba(15,23,42,.06); }
+
+/* Bouton rouge : texte blanc même en thème clair (les règles « text-white » du thème clair ne s'appliquent pas ici) */
+html[data-theme="light"] .btn-danger { color: #FFFFFF; }
+html[data-theme="light"] .btn-danger:hover { color: #FFFFFF; }
