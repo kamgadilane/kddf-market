@@ -3,7 +3,7 @@ import Link from "next/link";
 import { useEffect, useState } from "react";
 import { readCart, removeFromCart, type CartItem } from "@/lib/cart";
 import { formatFcfa } from "@/lib/money";
-import { t } from "@/lib/translations";
+import { useT } from "@/components/LangProvider";
 
 /**
  * Panier : liste enregistrée dans le navigateur. Chaque article se règle sur sa page produit (paiement sécurisé, prix recalculé côté serveur) :
@@ -11,6 +11,7 @@ import { t } from "@/lib/translations";
  * L'indication de total n'est qu'informative.
  */
 export default function CartPage() {
+  const t = useT();
   const [items, setItems] = useState<CartItem[] | null>(null);
   useEffect(() => {
     const sync = () => setItems(readCart());
