@@ -1,22 +1,9 @@
 "use client";
 import { useEffect, useState } from "react";
 
-type Choice = "dark" | "light" | "system";
-const KEY = "kddf-theme";
+import { THEME_EVENT, applyTheme, readTheme, resolveTheme, type ThemeChoice } from "@/lib/theme";
 
-function resolve(c: Choice): "dark" | "light" {
-  if (c === "system") return window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
-  return c;
-}
-
-function read(): Choice | null {
-  try {
-    const v = window.localStorage.getItem(KEY);
-    return v === "dark" || v === "light" || v === "system" ? v : null;
-  } catch {
-    return null;
-  }
-}
+type Choice = ThemeChoice;
 
 // Choix du thème d'affichage par le visiteur (sombre / clair / automatique), mémorisé dans son navigateur.
 // À la toute première visite, une petite carte propose le choix.
@@ -26,16 +13,23 @@ export default function ThemeToggle() {
   const [firstVisit, setFirstVisit] = useState(false);
 
   useEffect(() => {
-    const saved = read();
+    const saved = readTheme();
     if (saved === null) setFirstVisit(true);
     else setChoice(saved);
+    // Le thème peut aussi être changé depuis la page Paramètres : on suit
+    const sync = (): void => {
+      const c = readTheme();
+      if (c !== null) setChoice(c);
+    };
+    window.addEventListener(THEME_EVENT, sync);
+    return () => window.removeEventListener(THEME_EVENT, sync);
   }, []);
 
   // En mode automatique, suit le réglage de l'appareil en direct
   useEffect(() => {
     if (choice !== "system") return;
     const mq = window.matchMedia("(prefers-color-scheme: light)");
-    const on = (): void => document.documentElement.setAttribute("data-theme", resolve("system"));
+    const on = (): void => document.documentElement.setAttribute("data-theme", resolveTheme("system"));
     mq.addEventListener("change", on);
     return () => mq.removeEventListener("change", on);
   }, [choice]);
@@ -44,12 +38,7 @@ export default function ThemeToggle() {
     setChoice(c);
     setOpen(false);
     setFirstVisit(false);
-    document.documentElement.setAttribute("data-theme", resolve(c));
-    try {
-      window.localStorage.setItem(KEY, c);
-    } catch {
-      /* navigateur qui bloque le stockage : le choix vaut pour cette page seulement */
-    }
+    applyTheme(c);
   }
 
   const options: { id: Choice; label: string; icon: string }[] = [
