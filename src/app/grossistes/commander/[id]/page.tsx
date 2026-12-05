@@ -9,7 +9,8 @@ import { formatFcfa } from "@/lib/money";
 import { isUuid } from "@/lib/validate";
 import { enabledProviders } from "@/lib/payments";
 import { getServiceFeeRules } from "@/lib/serviceFeeServer";
-import { t } from "@/lib/translations";
+import { getLang } from "@/lib/lang";
+import { t as translate, type TranslationKey } from "@/lib/translations";
 import type { DeliveryOptions } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -37,6 +38,7 @@ interface Offer {
 
 /** Commande de gros : même circuit sécurisé qu'un achat normal (argent gardé, litige possible), avec le prix de gros par palier. */
 export default async function WholesaleOrderPage({ params }: { params: { id: string } }) {
+  const t = (key: TranslationKey, vars?: Record<string, string | number>): string => translate(key, vars, getLang());
   if (!isUuid(params.id)) notFound();
   const supabase = createClient();
   // La RLS ne montre que les offres actives d'un grossiste vérifié et non bloqué
