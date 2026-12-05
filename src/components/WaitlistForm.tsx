@@ -1,10 +1,11 @@
 "use client";
 import { useState } from "react";
 import { createClient } from "@/lib/supabase/client";
-import { t } from "@/lib/translations";
+import { useT } from "@/components/LangProvider";
 
 /** Inscription à la liste d'attente d'un pays (table waitlist_international, via la fonction sécurisée join_waitlist). */
 export default function WaitlistForm({ country, countryName, onDone }: { country: string; countryName: string; onDone?: () => void }) {
+  const t = useT();
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
