@@ -1,4 +1,5 @@
 import Link from "next/link";
+import SearchInput from "@/components/SearchInput";
 import ProductCard from "@/components/ProductCard";
 import SponsorBanner, { type BannerData } from "@/components/SponsorBanner";
 import { createClient } from "@/lib/supabase/server";
@@ -136,7 +137,7 @@ export default async function Home({ searchParams }: { searchParams: Params }) {
         <form method="get" action="/" className="glass space-y-4 p-4 sm:p-5">
           <div className="search-bar">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" className="shrink-0 text-zinc-500" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
-            <input type="search" name="q" defaultValue={q} placeholder="Que cherchez-vous ?" aria-label="Rechercher un produit" maxLength={60} enterKeyHint="search" />
+            <SearchInput defaultValue={q} maxLength={60} />
             <button className="btn-primary !min-h-[40px] !rounded-xl !px-5 !py-2">Rechercher</button>
           </div>
 
