@@ -97,6 +97,16 @@ select 'plan gratuit : 15 produits par mois (V4.2)',
              and exists (select 1 from pg_proc where proname = 'my_published_this_month')
             then 'OK' else 'MANQUANT : exécutez supabase/mise-a-jour-limite-mensuelle.sql' end
 union all
+-- V4.5 : alertes de l'administrateur + alertes push
+select 'notifications admin et alertes push (V4.5)',
+       case when exists (select 1 from pg_trigger where tgname = 'notify_admin_withdrawal_trg' and not tgisinternal)
+             and exists (select 1 from information_schema.tables where table_schema = 'public' and table_name = 'push_subscriptions')
+            then 'OK' else 'MANQUANT : exécutez supabase/mise-a-jour-notifications.sql' end
+union all
+select 'alertes push : adresse du site et secret réglés (V4.5)',
+       case when exists (select 1 from public.push_config where id = 1 and app_url is not null and secret is not null)
+            then 'OK' else 'À FAIRE : réglez push_config (voir MISE-A-JOUR-V4-5.md), sinon seules la cloche et le son dans l''application fonctionnent' end
+union all
 select 'securite : fonctions de vente en gros réservées au serveur',
        case when count(*) = 0 then 'OK' else 'DANGER : exécutez supabase/mise-a-jour-gros.sql - ' || string_agg(p.proname, ', ') end
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
