@@ -26,7 +26,7 @@ const SITE: SearchItem[] = [
   { href: "/confidentialite", label: "Confidentialité", hint: "Vos données personnelles", section: "site", keywords: "confidentialite donnees personnelles cookies vie privee rgpd" },
   { href: "/remboursement", label: "Remboursement et litiges", hint: "Que faire en cas de problème", section: "site", keywords: "remboursement litige probleme retour rembourser colis non recu" },
   { href: "/mentions-legales", label: "Mentions légales", hint: "Éditeur et hébergeur du site", section: "site", keywords: "mentions legales editeur hebergeur contact" },
-  { href: "/parametres", label: "Paramètres", hint: "Langue, thème, pays, application, à propos", section: "site", keywords: "parametres reglages langue francais english anglais theme sombre clair pays devise installer application a propos version notifications autorisations camera" },
+  { href: "/parametres", label: "Paramètres", hint: "Langue, thème, pays, application, à propos", section: "site", keywords: "parametres reglages langue francais english anglais theme sombre clair pays devise installer application a propos version notifications son cloche silencieux alertes autorisations camera" },
   { href: "/international", label: "International", hint: "Pays disponibles et prochaines ouvertures", section: "site", keywords: "pays devise etranger international liste attente" },
 ];
 
