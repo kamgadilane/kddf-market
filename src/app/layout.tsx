@@ -1,6 +1,7 @@
 import { LEGAL_LINKS } from "@/lib/legal";
 import LangProvider from "@/components/LangProvider";
 import ScrollDirection from "@/components/ScrollDirection";
+import PushSync from "@/components/PushSync";
 import { getLang } from "@/lib/lang";
 import { LEGAL_KEYS, t } from "@/lib/translations";
 import type { Metadata, Viewport } from "next";
@@ -70,6 +71,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Navbar />
         <PwaRegister />
         <ScrollDirection />
+        <PushSync />
         <InstallPrompt />
         <WelcomePosters />
         <main className="mx-auto w-full max-w-6xl px-4 pb-24 pt-6 sm:px-6">{children}</main>
