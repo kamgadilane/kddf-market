@@ -2,7 +2,7 @@
 // Règles de sécurité :
 //  - on ne met JAMAIS en cache les pages privées ni les API (paiements, téléchargements, comptes) ;
 //  - la copie de la page d'accueil est TOUJOURS récupérée SANS cookies (credentials: "omit") : jamais de données d'un compte connecté dans le cache.
-const VERSION = "kddf-v4";
+const VERSION = "kddf-v5";
 const STATIC_CACHE = `${VERSION}-static`;
 const PAGES_CACHE = `${VERSION}-pages`;
 const OFFLINE_URL = "/offline.html"; // page autonome (HTML + CSS intégrés) : s'affiche correctement même sans réseau
@@ -88,4 +88,67 @@ self.addEventListener("fetch", (event) => {
         )
     );
   }
+});
+
+// ---------------------------------------------------------------------
+// ALERTES PUSH (V4.5) : une notification arrive même quand le site est fermé.
+// Le message est envoyé par le serveur (/api/push/send) : { title, body, link, tag, silent }.
+//  - site ouvert et visible : on prévient la page (qui joue la cloche et affiche un bandeau) au lieu d'afficher une alerte en double ;
+//  - sur iPhone/iPad : une alerte doit TOUJOURS s'afficher (règle d'Apple), sinon l'abonnement est retiré ;
+//  - mode silencieux (choix de la personne) : l'alerte s'affiche sans son ni vibration.
+// ---------------------------------------------------------------------
+self.addEventListener("push", (event) => {
+  let data = {};
+  try {
+    data = event.data ? event.data.json() : {};
+  } catch (e) {
+    data = { body: event.data ? event.data.text() : "" };
+  }
+  const title = String(data.title || "KDDF Market").slice(0, 80);
+  const body = String(data.body || "").slice(0, 300);
+  const link = typeof data.link === "string" ? data.link : null;
+  const silent = data.silent === true;
+  const ios = /iPad|iPhone|iPod/.test(self.navigator.userAgent || "");
+
+  event.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    wins.forEach((w) => w.postMessage({ type: "kddf-push", title, body, link }));
+    if (!ios && wins.some((w) => w.visibilityState === "visible")) return;
+    await self.registration.showNotification(title, {
+      body,
+      icon: "/icons/icon-192.png",
+      tag: typeof data.tag === "string" ? data.tag : "kddf",
+      renotify: true,
+      silent,
+      vibrate: silent ? undefined : [180, 90, 180],
+      lang: "fr",
+      data: { link },
+    });
+  })());
+});
+
+self.addEventListener("notificationclick", (event) => {
+  event.notification.close();
+  const raw = event.notification.data && event.notification.data.link;
+  let target = self.location.origin + "/";
+  try {
+    const u = new URL(raw || "/", self.location.origin);
+    if (u.protocol === "https:" || u.protocol === "http:") target = u.href; // jamais javascript: ni autre schéma
+  } catch (e) {
+    /* lien illisible : accueil */
+  }
+  event.waitUntil((async () => {
+    const wins = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
+    const same = new URL(target).origin === self.location.origin;
+    if (same) {
+      for (const w of wins) {
+        if (new URL(w.url).origin === self.location.origin && "focus" in w) {
+          await w.focus();
+          if ("navigate" in w) await w.navigate(target).catch(() => undefined);
+          return;
+        }
+      }
+    }
+    await self.clients.openWindow(target);
+  })());
 });
