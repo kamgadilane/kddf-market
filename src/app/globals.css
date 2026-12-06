@@ -116,3 +116,26 @@ html[data-theme="light"] .theme-opt:hover { background-color: rgba(15,23,42,.06)
 /* Bouton rouge : texte blanc même en thème clair (les règles « text-white » du thème clair ne s'appliquent pas ici) */
 html[data-theme="light"] .btn-danger { color: #FFFFFF; }
 html[data-theme="light"] .btn-danger:hover { color: #FFFFFF; }
+
+/* Défilement du message d'aide de la recherche (aller-retour lent) ; sans animation si l'appareil demande moins de mouvement */
+.ph-text { color: #71717A; display: inline-block; will-change: transform; }
+html[data-theme="light"] .ph-text { color: #94A3B8; }
+@keyframes ph-scroll {
+  0%, 18% { transform: translateX(0); }
+  82%, 100% { transform: translateX(calc(-1 * var(--ph-shift, 0px))); }
+}
+@media (prefers-reduced-motion: reduce) { .ph-text { animation: none !important; } }
+
+/* Boutons flottants (thème, Aide) : s'effacent quand on fait défiler vers le bas, reviennent en remontant */
+.float-fab { transition: transform .25s ease, opacity .25s ease; }
+html[data-fab="hidden"] .float-fab:not(:focus-within) { transform: translateY(96px); opacity: 0; pointer-events: none; }
+
+/* Visionneuse de photos : fond noir et boutons clairs dans les DEUX thèmes (le thème clair ne doit rien y assombrir) */
+.lb-root { background: rgba(0, 0, 0, 0.94); }
+.lb-btn { display: flex; height: 44px; width: 44px; align-items: center; justify-content: center; border-radius: 9999px; background: rgba(255,255,255,.14); color: #FFFFFF; border: 1px solid rgba(255,255,255,.22); cursor: pointer; transition: background .15s; }
+.lb-btn:hover:not(:disabled) { background: rgba(255,255,255,.28); }
+.lb-btn:disabled { opacity: .35; cursor: default; }
+.lb-btn:focus-visible { outline: 2px solid #A5B4FC; outline-offset: 2px; }
+.lb-count { background: rgba(255,255,255,.14); color: #FFFFFF; }
+.gallery-zoom-badge { background: rgba(15,23,42,.65); color: #FFFFFF; border: 1px solid rgba(255,255,255,.25); }
+
