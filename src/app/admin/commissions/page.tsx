@@ -275,7 +275,7 @@ export default async function AdminCommissions({ searchParams }: { searchParams:
         <p className="text-sm text-zinc-400">Pour votre propre compte vendeur (guides KDDFBusiness) ou un partenaire. Les vendeurs Pro paient {fmt(tarifs.proPercent)} et les autres le taux normal.</p>
         <form action={setCommissionExempt} className="flex flex-wrap gap-2">
           <input type="hidden" name="exempt" value="yes" />
-          <input name="email" type="email" required placeholder="E-mail du compte à exempter" aria-label="E-mail du compte à exempter" className="input min-w-0 flex-1 !py-2 sm:!w-72 sm:flex-none" />
+          <input name="email" type="email" required placeholder="E-mail du compte à exempter" aria-label="E-mail du compte à exempter" className="input !w-72 !py-2" />
           <button className="btn-primary !px-4 !py-2">Exempter</button>
         </form>
         {exempts.length === 0 ? (
