@@ -91,6 +91,12 @@ select 'caméra / vidéos (V4.1) : installées',
              and exists (select 1 from storage.buckets where id = 'disputes' and not public and 'video/mp4' = any (allowed_mime_types))
             then 'OK' else 'MANQUANT : exécutez supabase/mise-a-jour-camera.sql' end
 union all
+-- V4.2 : limite du plan gratuit par mois
+select 'plan gratuit : 15 produits par mois (V4.2)',
+       case when exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'products' and column_name = 'published_at')
+             and exists (select 1 from pg_proc where proname = 'my_published_this_month')
+            then 'OK' else 'MANQUANT : exécutez supabase/mise-a-jour-limite-mensuelle.sql' end
+union all
 select 'securite : fonctions de vente en gros réservées au serveur',
        case when count(*) = 0 then 'OK' else 'DANGER : exécutez supabase/mise-a-jour-gros.sql - ' || string_agg(p.proname, ', ') end
 from pg_proc p join pg_namespace n on n.oid = p.pronamespace
