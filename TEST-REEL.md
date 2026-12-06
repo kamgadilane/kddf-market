@@ -59,11 +59,3 @@ Préparation : un compte vendeur avec identité validée et badge « Grossiste V
 
 ## Si un test échoue
 Notez le message exact (et la capture) : Admin > Erreurs et Vercel > Logs donnent la cause. Le contrôle `supabase/verifier-installation.sql` doit afficher « OK » partout.
-
-## H. Paramètres et langue (V4.3)
-- [ ] Menu ☰ : le bouton ⚙️ est à gauche de la croix ✕ ; il ouvre la page Paramètres.
-- [ ] Paramètres > Langue > English : titre « Settings », menu et pied de page en anglais ; retour en Français : tout revient. Le choix reste après avoir fermé puis rouvert le site.
-- [ ] Paramètres > Thème : Sombre / Clair / Automatique s'appliquent immédiatement.
-- [ ] Paramètres > À propos : version 4.3.0, éditeur, contact, liens légaux.
-- [ ] Connecté : « Mon profil », « Sécurité du compte », « Mes achats », « Espace créateur » et « Se déconnecter » apparaissent.
-
