@@ -59,3 +59,19 @@ Préparation : un compte vendeur avec identité validée et badge « Grossiste V
 
 ## Si un test échoue
 Notez le message exact (et la capture) : Admin > Erreurs et Vercel > Logs donnent la cause. Le contrôle `supabase/verifier-installation.sql` doit afficher « OK » partout.
+
+## H. Paramètres et langue (V4.3)
+- [ ] Menu ☰ : le bouton ⚙️ est à gauche de la croix ✕ ; il ouvre la page Paramètres.
+- [ ] Paramètres > Langue > English : titre « Settings », menu et pied de page en anglais ; retour en Français : tout revient. Le choix reste après avoir fermé puis rouvert le site.
+- [ ] Paramètres > Thème : Sombre / Clair / Automatique s'appliquent immédiatement.
+- [ ] Paramètres > À propos : version 4.4.0, éditeur, contact, liens légaux.
+- [ ] Connecté : « Mon profil », « Sécurité du compte », « Mes achats », « Espace créateur » et « Se déconnecter » apparaissent.
+
+
+## I. Photos en grand, recherche, boutons flottants (V4.4)
+- [ ] Fiche produit : toucher la photo ouvre la visionneuse plein écran ; ✕ la ferme ; toucher le fond sombre la ferme aussi.
+- [ ] Zoom + / − et pincement à deux doigts fonctionnent ; double toucher zoome puis revient ; on peut déplacer la photo zoomée.
+- [ ] Produit avec plusieurs photos : glisser à gauche/droite ou ‹ › change de photo ; compteur correct ; la photo choisie devient la photo principale à la fermeture.
+- [ ] Photo principale : visible en entier (pas rognée), thème sombre et clair.
+- [ ] Accueil : le message du champ de recherche défile ; il s'arrête quand on touche le champ.
+- [ ] Faire défiler une page vers le bas : ☀️ et 💬 Aide disparaissent ; en remontant, ils reviennent.
