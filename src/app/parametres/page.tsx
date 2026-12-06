@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import CountrySelector from "@/components/CountrySelector";
 import LanguageSetting from "@/components/LanguageSetting";
-import { AppSetting, PermissionsSetting, ShareSetting, ThemeSetting } from "@/components/SettingsWidgets";
+import { AppSetting, NotificationSetting, PermissionsSetting, ShareSetting, ThemeSetting } from "@/components/SettingsWidgets";
 import { APP_VERSION } from "@/lib/appVersion";
 import { getSessionUser } from "@/lib/auth";
 import { getLang } from "@/lib/lang";
@@ -77,6 +77,10 @@ export default async function SettingsPage() {
             <LinkRow href="/login?mode=signup" icon="🚀" label={tr("nav.sellOn", { name })} />
           </div>
         )}
+      </Section>
+
+      <Section id="set-notifications" title={tr("notif.title")}>
+        <NotificationSetting />
       </Section>
 
       <Section id="set-language" title={`🌐 ${tr("settings.language")}`}>
