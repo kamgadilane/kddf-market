@@ -64,7 +64,7 @@ export default function ThemeToggle() {
         </div>
       )}
 
-      <div className="fixed bottom-4 left-4 z-50">
+      <div className={`fixed bottom-4 left-4 z-50 ${open ? "" : "float-fab"}`}>
         {open && (
           <ul className="theme-pop mb-2 w-44 space-y-1 rounded-2xl border p-2 text-sm shadow-2xl" role="menu">
             {options.map((o) => (
