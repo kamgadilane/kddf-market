@@ -119,6 +119,18 @@ const fr = {
   "perm.camera": "Caméra",
   "perm.mic": "Microphone (vidéos)",
   "perm.note": "Servent à photographier ou filmer un produit, une preuve de litige ou votre pièce d'identité. Pour modifier : réglages de votre navigateur ou du téléphone (Autorisations du site).",
+  // Visionneuse de photos et recherche
+  "gallery.open": "Agrandir la photo",
+  "gallery.zoomIn": "Zoom avant",
+  "gallery.zoomOut": "Zoom arrière",
+  "gallery.close": "Fermer la photo",
+  "gallery.prev": "Photo précédente",
+  "gallery.next": "Photo suivante",
+  "gallery.counter": "Photo {n} sur {total}",
+  "gallery.view": "Voir la photo {n}",
+  "gallery.hint": "Pincez ou touchez deux fois pour zoomer",
+  "search.placeholder": "Que cherchez-vous ?",
+  "search.label": "Rechercher un produit",
 } as const;
 
 export type TranslationKey = keyof typeof fr;
@@ -222,6 +234,17 @@ const en: Record<TranslationKey, string> = {
   "perm.camera": "Camera",
   "perm.mic": "Microphone (videos)",
   "perm.note": "Used to photograph or film a product, a dispute proof or your ID card. To change: your browser or phone settings (Site permissions).",
+  "gallery.open": "Enlarge photo",
+  "gallery.zoomIn": "Zoom in",
+  "gallery.zoomOut": "Zoom out",
+  "gallery.close": "Close photo",
+  "gallery.prev": "Previous photo",
+  "gallery.next": "Next photo",
+  "gallery.counter": "Photo {n} of {total}",
+  "gallery.view": "View photo {n}",
+  "gallery.hint": "Pinch or double-tap to zoom",
+  "search.placeholder": "What are you looking for?",
+  "search.label": "Search for a product",
 };
 
 const dictionaries: Record<Lang, Partial<Record<TranslationKey, string>>> = { fr, en };
