@@ -4,6 +4,9 @@ import { getDeferredPrompt, isInstalled, isIos, promptInstall, subscribeInstall 
 import { applyTheme, readTheme, type ThemeChoice } from "@/lib/theme";
 import { OPEN_WELCOME_EVENT } from "@/components/WelcomePosters";
 import { useT } from "@/components/LangProvider";
+import { createClient } from "@/lib/supabase/client";
+import { alertUser, MODE_EVENT, readMode, unlockAudio, writeMode, type AlertMode } from "@/lib/notifySound";
+import { disablePush, enablePush, PUSH_EVENT, readPushState, syncSilent, type PushState } from "@/lib/pushClient";
 
 // Petits blocs interactifs de la page Paramètres (la page elle-même reste côté serveur).
 const ROW = "btn-ghost !flex min-h-12 w-full !justify-start gap-3 !px-4 !py-3 text-left text-base";
@@ -191,6 +194,110 @@ export function PermissionsSetting() {
         </div>
       ))}
       <p className="text-xs text-zinc-400">{tr("perm.note")}</p>
+    </div>
+  );
+}
+
+/** Notifications : son de cloche / mode silencieux, et alertes sur cet appareil même quand le site est fermé. */
+export function NotificationSetting() {
+  const tr = useT();
+  const [mode, setMode] = useState<AlertMode>("sound");
+  const [push, setPush] = useState<PushState | null>(null);
+  const [signedIn, setSignedIn] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    setMode(readMode());
+    const loadPush = (): void => { void readPushState().then(setPush).catch(() => setPush("unsupported")); };
+    loadPush();
+    void createClient().auth.getUser().then(({ data }) => setSignedIn(Boolean(data.user))).catch(() => setSignedIn(false));
+    window.addEventListener(PUSH_EVENT, loadPush);
+    const onMode = (): void => setMode(readMode());
+    window.addEventListener(MODE_EVENT, onMode);
+    return () => {
+      window.removeEventListener(PUSH_EVENT, loadPush);
+      window.removeEventListener(MODE_EVENT, onMode);
+    };
+  }, []);
+
+  function choose(next: AlertMode): void {
+    unlockAudio();
+    writeMode(next);
+    setMode(next);
+    if (next === "sound") alertUser();
+    void syncSilent().catch(() => undefined);
+  }
+
+  async function toggle(): Promise<void> {
+    setBusy(true);
+    setError(false);
+    try {
+      if (push === "on") {
+        await disablePush();
+        setPush(await readPushState());
+      } else {
+        setPush(await enablePush());
+      }
+    } catch {
+      setError(true);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const modes: { id: AlertMode; icon: string; label: string; hint: string }[] = [
+    { id: "sound", icon: "🔔", label: tr("notif.sound"), hint: tr("notif.soundHint") },
+    { id: "silent", icon: "🔕", label: tr("notif.silent"), hint: tr("notif.silentHint") },
+  ];
+  const canToggle = push === "on" || push === "off";
+
+  return (
+    <div className="space-y-4">
+      <div>
+        <p className="mb-2 text-sm font-semibold">{tr("notif.mode")}</p>
+        <div role="radiogroup" aria-label={tr("notif.mode")} className="grid grid-cols-2 gap-2">
+          {modes.map((m) => (
+            <button
+              key={m.id}
+              type="button"
+              role="radio"
+              aria-checked={mode === m.id}
+              onClick={() => choose(m.id)}
+              className={`${mode === m.id ? "btn-primary" : "btn-ghost"} !flex-col !gap-1 !py-3 text-sm`}
+            >
+              <span aria-hidden="true" className="text-xl">{m.icon}</span>
+              {m.label}
+            </button>
+          ))}
+        </div>
+        <p className="mt-2 text-xs text-zinc-400">{mode === "sound" ? tr("notif.soundHint") : tr("notif.silentHint")}</p>
+        {mode === "sound" && (
+          <button type="button" onClick={() => { unlockAudio(); alertUser(); }} className="btn-ghost mt-2 !min-h-[40px] !px-4 !py-2 text-sm">🔊 {tr("notif.test")}</button>
+        )}
+      </div>
+
+      <div className="rounded-xl border border-white/10 p-4">
+        <div className="flex items-start gap-3">
+          <span aria-hidden="true" className="w-6 text-center text-lg">📲</span>
+          <div className="min-w-0 flex-1">
+            <p className="text-sm font-semibold">{tr("notif.pushLabel")}</p>
+            <p className="text-xs text-zinc-400">{tr("notif.pushHint")}</p>
+          </div>
+          <span className={`shrink-0 text-sm font-semibold ${push === "on" ? "text-emerald-300" : "text-zinc-400"}`}>{push === "on" ? tr("notif.on") : tr("notif.off")}</span>
+        </div>
+        {canToggle && signedIn === false && <p className="mt-3 text-sm text-amber-300">{tr("notif.needLogin")}</p>}
+        {canToggle && signedIn !== false && (
+          <button type="button" onClick={() => void toggle()} disabled={busy} className={`${push === "on" ? "btn-ghost" : "btn-primary"} mt-3 w-full !justify-center`}>
+            {busy ? tr("notif.working") : push === "on" ? tr("notif.disable") : tr("notif.enable")}
+          </button>
+        )}
+        {push === "blocked" && <p role="alert" className="mt-3 text-sm text-amber-300">{tr("notif.blocked")}</p>}
+        {push === "unsupported" && <p className="mt-3 text-sm text-zinc-400">{tr("notif.unsupported")}</p>}
+        {push === "ios-install" && <p className="mt-3 text-sm text-zinc-300">{tr("notif.iosHint")}</p>}
+        {push === "no-key" && <p className="mt-3 text-sm text-zinc-400">{tr("notif.noKey")}</p>}
+        {error && <p role="alert" className="mt-3 text-sm text-red-300">{tr("notif.error")}</p>}
+      </div>
     </div>
   );
 }
