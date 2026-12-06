@@ -64,7 +64,7 @@ Notez le message exact (et la capture) : Admin > Erreurs et Vercel > Logs donnen
 - [ ] Menu ☰ : le bouton ⚙️ est à gauche de la croix ✕ ; il ouvre la page Paramètres.
 - [ ] Paramètres > Langue > English : titre « Settings », menu et pied de page en anglais ; retour en Français : tout revient. Le choix reste après avoir fermé puis rouvert le site.
 - [ ] Paramètres > Thème : Sombre / Clair / Automatique s'appliquent immédiatement.
-- [ ] Paramètres > À propos : version 4.4.0, éditeur, contact, liens légaux.
+- [ ] Paramètres > À propos : version 4.5.0, éditeur, contact, liens légaux.
 - [ ] Connecté : « Mon profil », « Sécurité du compte », « Mes achats », « Espace créateur » et « Se déconnecter » apparaissent.
 
 
@@ -75,3 +75,16 @@ Notez le message exact (et la capture) : Admin > Erreurs et Vercel > Logs donnen
 - [ ] Photo principale : visible en entier (pas rognée), thème sombre et clair.
 - [ ] Accueil : le message du champ de recherche défile ; il s'arrête quand on touche le champ.
 - [ ] Faire défiler une page vers le bas : ☀️ et 💬 Aide disparaissent ; en remontant, ils reviennent.
+
+## J. Notifications, son et alertes (V4.5)
+Faire d'abord les étapes 1 à 5 de `MISE-A-JOUR-V4-5.md`.
+- [ ] **Admin** : depuis un autre compte, créer un produit (il passe « à valider »), faire une demande de retrait, envoyer un message d'assistance : la **cloche du compte Admin** reçoit une notification pour chacun, et elle ouvre la bonne page.
+- [ ] Site ouvert : une nouvelle notification fait **tinter la cloche** (après avoir touché l'écran une fois), vibrer le téléphone, et affiche le bandeau « Nouvelle notification ».
+- [ ] Cloche > bouton 🔕 : mode silencieux. Nouvelle notification : bandeau et point rouge, **sans son**. Retouchez 🔔 : la cloche tinte pour confirmer.
+- [ ] Paramètres > Notifications : choisir « Silencieux » puis « Son et vibration » ; « Tester le son » joue la cloche.
+- [ ] Paramètres > « Activer les alertes » : le téléphone demande l'autorisation ; accepter ; l'état passe à « Activées ».
+- [ ] **Fermer complètement le site** (ou verrouiller l'écran) puis provoquer une notification depuis un autre compte : une **alerte arrive sur le téléphone** ; la toucher ouvre la bonne page.
+- [ ] Basculer de votre compte utilisateur au compte Admin sur le même téléphone : les alertes suivent le compte actif (se déconnecter = plus d'alertes de l'ancien compte).
+- [ ] Mode silencieux + site fermé : l'alerte s'affiche sans son ni vibration.
+- [ ] Annonce Admin > Annonces : les personnes abonnées reçoivent l'alerte.
+- [ ] Désactiver les alertes dans Paramètres : plus aucune alerte site fermé.
