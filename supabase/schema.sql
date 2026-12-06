@@ -5932,7 +5932,7 @@ notify pgrst, 'reload schema';
 -- 36.1 CAMÉRA PARTOUT : vidéos de produit et vidéos de preuve (V4.1)
 --   - Vidéo de présentation d'un produit physique (facultative) : colonne products.video_url + espace public « product-videos ».
 --   - Vidéo de preuve dans un litige / sur une commande : l'espace privé « disputes » accepte maintenant aussi mp4, webm et mov.
---   - Les photos ne changent pas. Limite : 25 Mo par vidéo (30 secondes côté site).
+--   - Les photos ne changent pas. Limite : 50 Mo par vidéo (plafond du plan gratuit Supabase) (30 secondes côté site).
 -- ---------------------------------------------------------------------
 alter table public.products add column if not exists video_url text;
 do $v$ begin
@@ -5947,9 +5947,9 @@ grant update (video_url) on public.products to authenticated;
 do $storage3$
 begin
   insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
-  values ('product-videos', 'product-videos', true, 26214400, array['video/mp4', 'video/webm', 'video/quicktime'])
+  values ('product-videos', 'product-videos', true, 52428800, array['video/mp4', 'video/webm', 'video/quicktime'])
   on conflict (id) do update
-    set public = true, file_size_limit = 26214400, allowed_mime_types = array['video/mp4', 'video/webm', 'video/quicktime'];
+    set public = true, file_size_limit = 52428800, allowed_mime_types = array['video/mp4', 'video/webm', 'video/quicktime'];
 
   drop policy if exists product_videos_read on storage.objects;
   create policy product_videos_read on storage.objects for select using (bucket_id = 'product-videos');
@@ -5962,11 +5962,66 @@ begin
 
   -- Preuves de litige : photos ET vidéos (espace toujours privé)
   update storage.buckets
-     set file_size_limit = 26214400,
+     set file_size_limit = 52428800,
          allowed_mime_types = array['image/jpeg', 'image/png', 'image/webp', 'video/mp4', 'video/webm', 'video/quicktime']
    where id = 'disputes';
 exception when others then
-  raise notice 'STOCKAGE : dans Storage, créez un bucket PUBLIC "product-videos" (25 Mo, mp4/webm/quicktime) et autorisez les vidéos dans le bucket "disputes". Détail : %', sqlerrm;
+  raise notice 'STOCKAGE : dans Storage, créez un bucket PUBLIC "product-videos" (50 Mo, mp4/webm/quicktime) et autorisez les vidéos dans le bucket "disputes". Détail : %', sqlerrm;
 end $storage3$;
+
+notify pgrst, 'reload schema';
+
+-- ---------------------------------------------------------------------
+-- 36.2 PLAN GRATUIT : 15 PRODUITS PUBLIÉS PAR MOIS (V4.2) au lieu de 10 produits publiés au total
+--   - Chaque publication (nouveau produit publié, ou brouillon / produit dépublié que l'on publie) est datée dans products.published_at.
+--   - Le compteur est celui du MOIS CALENDAIRE (heure de Douala) : il repart à zéro le 1er de chaque mois. Les produits des mois
+--     précédents restent en ligne, ils ne comptent plus.
+--   - Dépublier un produit ne libère pas sa place du mois (sinon on pourrait publier / dépublier sans fin) ; republier le MÊME produit
+--     dans le même mois ne consomme pas une deuxième place.
+--   - Inchangé : brouillons non comptés ; Pro, compte exempté, administrateur et limite 0 = sans limite ; limite réglable dans Admin > Commissions.
+-- ---------------------------------------------------------------------
+alter table public.products add column if not exists published_at timestamptz;
+-- Rattrapage des produits déjà publiés : leur date de création tient lieu de date de publication
+update public.products set published_at = created_at where is_published and published_at is null;
+grant select (published_at) on public.products to anon, authenticated;     -- lecture seule : le vendeur ne peut pas la modifier
+
+alter table public.commission_settings alter column free_product_limit set default 15;
+update public.commission_settings set free_product_limit = 15 where id = 1;
+
+create or replace function public.products_free_limit_guard()
+returns trigger language plpgsql security definer set search_path = public as $$
+declare v_limit integer; v_count integer; v_start timestamptz;
+begin
+  if not new.is_published then return new; end if;
+  if tg_op = 'UPDATE' and old.is_published then return new; end if;     -- déjà publié : modification normale
+  new.published_at := now();                                            -- date de cette publication
+  select free_product_limit into v_limit from public.commission_settings where id = 1;
+  v_limit := coalesce(v_limit, 15);
+  if v_limit = 0 then return new; end if;                               -- 0 = illimité
+  if coalesce((select commission_exempt from public.profiles where id = new.seller_id), false)
+     or coalesce((select role = 'admin' from public.profiles where id = new.seller_id), false)
+     or public.is_pro(new.seller_id) then
+    return new;
+  end if;
+  v_start := (date_trunc('month', now() at time zone 'Africa/Douala') at time zone 'Africa/Douala');
+  select count(*) into v_count from public.products
+   where seller_id = new.seller_id and id <> new.id and published_at >= v_start;
+  if v_count >= v_limit then raise exception 'limite_produits_gratuit'; end if;
+  return new;
+end $$;
+revoke all on function public.products_free_limit_guard() from public, anon, authenticated;
+drop trigger if exists products_free_limit_trg on public.products;
+create trigger products_free_limit_trg before insert or update of is_published on public.products
+  for each row execute function public.products_free_limit_guard();
+
+-- Nombre de produits que le vendeur connecté a publiés ce mois-ci (pour le compteur du catalogue)
+create or replace function public.my_published_this_month()
+returns integer language sql stable security definer set search_path = public as $$
+  select count(*)::integer from public.products
+   where seller_id = auth.uid()
+     and published_at >= (date_trunc('month', now() at time zone 'Africa/Douala') at time zone 'Africa/Douala');
+$$;
+revoke all on function public.my_published_this_month() from public, anon;
+grant execute on function public.my_published_this_month() to authenticated;
 
 notify pgrst, 'reload schema';
