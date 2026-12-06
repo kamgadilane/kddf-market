@@ -64,7 +64,7 @@ Notez le message exact (et la capture) : Admin > Erreurs et Vercel > Logs donnen
 - [ ] Menu ☰ : le bouton ⚙️ est à gauche de la croix ✕ ; il ouvre la page Paramètres.
 - [ ] Paramètres > Langue > English : titre « Settings », menu et pied de page en anglais ; retour en Français : tout revient. Le choix reste après avoir fermé puis rouvert le site.
 - [ ] Paramètres > Thème : Sombre / Clair / Automatique s'appliquent immédiatement.
-- [ ] Paramètres > À propos : version 4.5.0, éditeur, contact, liens légaux.
+- [ ] Paramètres > À propos : version 4.5.1, éditeur, contact, liens légaux.
 - [ ] Connecté : « Mon profil », « Sécurité du compte », « Mes achats », « Espace créateur » et « Se déconnecter » apparaissent.
 
 
