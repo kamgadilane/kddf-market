@@ -172,7 +172,7 @@ export default function NotificationBell({ variant }: { variant: "desktop" | "mo
         aria-label={unread > 0 ? `Notifications : ${unread} non lue${unread > 1 ? "s" : ""}` : "Notifications"}
         aria-haspopup="dialog"
         aria-expanded={open}
-        className={`btn-ghost relative flex h-11 w-11 items-center justify-center !p-0 lg:h-auto lg:w-auto lg:!px-3 lg:!py-2${ring ? " bell-ring" : ""}`}
+        className={`btn-ghost relative flex h-11 w-11 items-center justify-center !p-0 xl:h-auto xl:w-auto xl:!px-3 xl:!py-2${ring ? " bell-ring" : ""}`}
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
           <path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9" /><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0" />
