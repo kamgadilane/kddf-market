@@ -109,7 +109,7 @@ export default function QuickSearch({ items, variant }: { items: SearchItem[]; v
         onClick={() => setOpen(true)}
         aria-label="Rechercher dans le site"
         aria-haspopup="dialog"
-        className="btn-ghost relative flex h-11 w-11 items-center justify-center !p-0 lg:h-auto lg:w-auto lg:!px-3 lg:!py-2"
+        className="btn-ghost relative flex h-11 w-11 items-center justify-center !p-0 xl:h-auto xl:w-auto xl:!px-3 xl:!py-2"
       >
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7" /><path d="m20 20-3.5-3.5" /></svg>
       </button>
