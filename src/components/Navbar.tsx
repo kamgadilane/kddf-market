@@ -41,13 +41,13 @@ export default async function Navbar() {
 
   return (
     <header className="site-header sticky top-0 z-40 border-b border-white/5 bg-ink-950/70 backdrop-blur-xl">
-      <nav className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6">
+      <nav className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-4 py-3 sm:px-6 xl:max-w-7xl">
         <Link href="/" className="flex shrink-0 items-center gap-2 font-display text-lg font-bold tracking-tight">
           <Image src="/logo.png" alt={name} width={36} height={36} className="rounded-lg" priority /> <span className="hidden whitespace-nowrap sm:inline">{name}</span>
         </Link>
 
         {/* Ordinateur : tous les boutons alignés */}
-        <div className="hidden min-w-0 items-center justify-end gap-2 text-sm lg:flex [&_a]:whitespace-nowrap [&_button]:whitespace-nowrap">
+        <div className="hidden min-w-0 items-center justify-end gap-2 text-sm xl:flex [&_a]:whitespace-nowrap [&_button]:whitespace-nowrap">
           <CountrySelector />
           <QuickSearch items={searchable} variant="desktop" />
           {data.user && <NotificationBell variant="desktop" />}
@@ -73,7 +73,7 @@ export default async function Navbar() {
         </div>
 
         {/* Mobile / tablette : panier visible + un seul bouton "menu" qui ouvre le classeur */}
-        <div className="flex items-center gap-2 lg:hidden">
+        <div className="flex items-center gap-2 xl:hidden">
           <QuickSearch items={searchable} variant="mobile" />
           {data.user && <NotificationBell variant="mobile" />}
           <CartLink />
