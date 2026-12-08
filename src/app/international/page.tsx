@@ -14,7 +14,7 @@ export default function InternationalPage() {
         <h1 className="font-display text-3xl font-bold text-white">KDDF Market à l&apos;international</h1>
         <p className="text-sm text-zinc-400">Le Cameroun est ouvert. Les autres pays arrivent bientôt : laisse ton WhatsApp pour être parmi les 100 premiers vendeurs.</p>
       </header>
-      <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {COUNTRIES.map((c) => (
           <li key={c.code} className="card-float space-y-3 p-5">
             <p className="font-display text-lg font-bold text-white">{c.flag} {c.name}</p>
