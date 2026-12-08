@@ -1,10 +1,8 @@
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import Link from "next/link";
+import ProductCard from "@/components/ProductCard";
 import { createClient } from "@/lib/supabase/server";
 import { asRow, asRows } from "@/lib/db";
-import { formatFcfa } from "@/lib/money";
-import { productTypeLabel } from "@/lib/labels";
 import { SHOP_THEMES, resolveShopColor } from "@/lib/shop";
 import { hasPaidPhysicalOrder } from "@/lib/contact";
 import SellerContact from "@/components/SellerContact";
@@ -117,27 +115,14 @@ export default async function ShopPage({ params }: { params: { slug: string } })
           {products.length === 0 ? (
             <p className="rounded-2xl border p-8 text-center text-sm" style={{ borderColor: theme.border, color: theme.muted }}>Cette boutique n&apos;a pas encore de produit.</p>
           ) : (
-            <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {products.map((p) => {
-                const image = p.product_type === "physical" ? p.images[0] ?? p.cover_url : p.cover_url;
-                const soldOut = p.product_type === "physical" && (p.stock ?? 0) <= 0;
-                return (
-                  <Link key={p.id} href={`/p/${p.id}`} className="group block overflow-hidden rounded-2xl border transition hover:-translate-y-1" style={{ backgroundColor: theme.card, borderColor: theme.border }}>
-                    <div className="relative aspect-[16/10] w-full overflow-hidden" style={{ backgroundColor: color.hex }}>
-                      {/* eslint-disable-next-line @next/next/no-img-element */}
-                      {image && <img src={image} alt={p.title} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" />}
-                      {soldOut && <span className="absolute left-3 top-3 rounded-full bg-red-500 px-2.5 py-1 text-[11px] font-semibold text-white">Rupture de stock</span>}
-                    </div>
-                    <div className="space-y-2 p-4">
-                      <span className="text-[11px] font-medium" style={{ color: theme.muted }}>{productTypeLabel(p)}</span>
-                      <h3 className="line-clamp-2 font-display text-base font-semibold">{p.title}</h3>
-                      {(p.rating_count ?? 0) > 0 && <p className="text-xs" style={{ color: theme.muted }}>★ {Number(p.rating_avg ?? 0).toFixed(1)} ({p.rating_count} avis)</p>}
-                      <p className="font-display text-lg font-bold">{formatFcfa(p.price)}</p>
-                      <span className="inline-block rounded-lg px-3 py-1.5 text-xs font-semibold" style={{ backgroundColor: color.hex, color: color.text }}>Acheter maintenant</span>
-                    </div>
-                  </Link>
-                );
-              })}
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+              {products.map((p) => (
+                <ProductCard
+                  key={p.id}
+                  p={p}
+                  theme={{ card: theme.card, border: theme.border, text: theme.text, muted: theme.muted, accent: color.hex, accentText: color.text }}
+                />
+              ))}
             </div>
           )}
         </section>
