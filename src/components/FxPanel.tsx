@@ -23,7 +23,7 @@ export default function FxPanel({ totalFcfa, fx, currency, onCurrency, paysInFor
     <div className="space-y-2 rounded-xl border border-white/10 bg-white/[0.03] p-4 text-sm">
       <div className="flex items-center justify-between gap-3">
         <label className="label !mb-0" htmlFor="fx-currency">Voir le total en</label>
-        <select id="fx-currency" className="input !min-h-[40px] !w-auto !py-2" value={currency} onChange={(e) => onCurrency(e.target.value as FxCurrency)}>
+        <select id="fx-currency" className="input !min-h-[40px] !w-auto !min-w-0 !max-w-[62%] !py-2" value={currency} onChange={(e) => onCurrency(e.target.value as FxCurrency)}>
           {FX_CURRENCIES.map((c) => <option key={c.code} value={c.code}>{c.code} · {c.label}</option>)}
         </select>
       </div>
