@@ -75,11 +75,11 @@ export default async function ProductPage({ params, searchParams }: { params: { 
   const feeRules = await getServiceFeeRules();
 
   return (
-    <div className="grid gap-8 lg:grid-cols-[1.1fr_1fr]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[1.1fr_1fr]">
       <ViewTracker productId={p.id} />
       {ref && <RefTracker productId={p.id} code={ref} />}
 
-      <section className="space-y-6">
+      <section className="min-w-0 space-y-6">
         <ProductGallery images={gallery} title={p.title} />
         {physical && p.video_url && (
           <figure className="space-y-2">
@@ -119,7 +119,7 @@ export default async function ProductPage({ params, searchParams }: { params: { 
         )}
       </section>
 
-      <aside className="glass h-fit space-y-5 p-5 sm:p-6 lg:sticky lg:top-24">
+      <aside className="glass h-fit min-w-0 space-y-5 p-5 sm:p-6 lg:sticky lg:top-24">
         <p className="font-display text-3xl font-bold text-jade-soft">{formatFcfa(p.price)}</p>
 
         {physical && (
