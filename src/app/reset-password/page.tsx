@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { explainError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/client";
+import PasswordInput from "@/components/PasswordInput";
 
 // Étape 2 : après le clic sur le lien reçu par email, /auth/callback ouvre une session, puis l'utilisateur choisit son nouveau mot de passe.
 export default function ResetPasswordPage() {
@@ -55,11 +56,11 @@ export default function ResetPasswordPage() {
       <h1 className="font-display text-2xl font-bold text-white">Nouveau mot de passe</h1>
       <div>
         <label className="label" htmlFor="pw">Nouveau mot de passe (8 caractères minimum)</label>
-        <input id="pw" type="password" autoComplete="new-password" minLength={8} className="input" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        <PasswordInput id="pw" autoComplete="new-password" minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} required />
       </div>
       <div>
         <label className="label" htmlFor="pw2">Confirmer le mot de passe</label>
-        <input id="pw2" type="password" autoComplete="new-password" minLength={8} className="input" value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
+        <PasswordInput id="pw2" autoComplete="new-password" minLength={8} value={confirm} onChange={(e) => setConfirm(e.target.value)} required />
       </div>
       {msg && <p role="alert" className="whitespace-pre-line rounded-xl bg-white/5 px-4 py-2.5 text-sm text-zinc-300">{msg}</p>}
       <button className="btn-primary w-full" disabled={loading}>{loading ? "…" : "Enregistrer"}</button>
