@@ -70,7 +70,7 @@ export default async function Overview() {
         <StatCard label="Solde disponible" value={formatFcfa(wallet?.balance_available ?? 0)} tone="jade" />
       </section>
 
-      <section className="grid gap-4 lg:grid-cols-[1.4fr_1fr]">
+      <section className="grid grid-cols-1 gap-4 lg:grid-cols-[1.4fr_1fr]">
         <div className="glass p-5">
           <p className="label">Revenus des 7 derniers jours</p>
           <div className="flex h-40 items-end gap-3">
