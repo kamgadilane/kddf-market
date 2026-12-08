@@ -20,6 +20,10 @@ export async function GET(req: Request): Promise<NextResponse> {
   const code = url.searchParams.get("code");
   const tokenHash = url.searchParams.get("token_hash");
   const type = url.searchParams.get("type");
+  // Connexion avec Google / Facebook / LinkedIn annulée ou refusée : retour à la page de connexion avec un message clair
+  if (url.searchParams.get("error") || url.searchParams.get("error_code")) {
+    return NextResponse.redirect(new URL("/login?error=oauth", url.origin));
+  }
   const next = url.searchParams.get("next") ?? "/dashboard";
   const safeNext = next.startsWith("/") && !next.startsWith("//") && !next.includes("\\") ? next : "/dashboard";
   // Un mot de passe oublié mène toujours à la page « nouveau mot de passe », quoi qu'il y ait dans « next ».
