@@ -248,7 +248,7 @@ export default function ProductForm({ sellerId, bundleCandidates, defaultWhatsap
       {/* ÉTAPE 1 : type de produit (obligatoire) */}
       <fieldset className="space-y-3">
         <legend className="label">1. Quel type de produit vendez-vous ?</legend>
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {([
             ["digital", "💾 Produit digital", "Ebook, formation, licence, coaching, service…"],
             ["physical", "📦 Produit physique", "Objet livré ou retiré : stock, photos, livraison."],
@@ -328,7 +328,7 @@ export default function ProductForm({ sellerId, bundleCandidates, defaultWhatsap
                 <p className="mt-1 text-xs text-zinc-500">Montrez le produit sous tous les angles : les acheteurs hésitent moins quand ils le voient en vidéo.</p>
               </div>
 
-              <div className="grid gap-4 sm:grid-cols-2">
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                 <div>
                   <label className="label" htmlFor="pf-weight">Poids (ex : 450 g)</label>
                   <input id="pf-weight" className="input" value={weight} onChange={(e) => setWeight(e.target.value)} />
@@ -406,7 +406,7 @@ export default function ProductForm({ sellerId, bundleCandidates, defaultWhatsap
                 </fieldset>
               )}
               {(kind === "coaching" || kind === "service") && (
-                <div className="grid gap-4 sm:grid-cols-2">
+                <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
                   <div>
                     <label className="label" htmlFor="pf-book">Lien de réservation</label>
                     <input id="pf-book" type="url" className="input" placeholder="https://…" value={bookingUrl} onChange={(e) => setBookingUrl(e.target.value)} />
