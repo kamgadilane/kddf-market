@@ -64,7 +64,7 @@ Notez le message exact (et la capture) : Admin > Erreurs et Vercel > Logs donnen
 - [ ] Menu ☰ : le bouton ⚙️ est à gauche de la croix ✕ ; il ouvre la page Paramètres.
 - [ ] Paramètres > Langue > English : titre « Settings », menu et pied de page en anglais ; retour en Français : tout revient. Le choix reste après avoir fermé puis rouvert le site.
 - [ ] Paramètres > Thème : Sombre / Clair / Automatique s'appliquent immédiatement.
-- [ ] Paramètres > À propos : version 4.5.1, éditeur, contact, liens légaux.
+- [ ] Paramètres > À propos : version 4.6.0, éditeur, contact, liens légaux.
 - [ ] Connecté : « Mon profil », « Sécurité du compte », « Mes achats », « Espace créateur » et « Se déconnecter » apparaissent.
 
 
@@ -88,3 +88,12 @@ Faire d'abord les étapes 1 à 5 de `MISE-A-JOUR-V4-5.md`.
 - [ ] Mode silencieux + site fermé : l'alerte s'affiche sans son ni vibration.
 - [ ] Annonce Admin > Annonces : les personnes abonnées reçoivent l'alerte.
 - [ ] Désactiver les alertes dans Paramètres : plus aucune alerte site fermé.
+
+## K. Cartes produits, mobile, connexion sociale, œil (V4.6)
+- [ ] Fiche produit sur téléphone : la page est **centrée**, marges égales à gauche et à droite, aucun défilement horizontal (tester aussi avec 5 photos).
+- [ ] Accueil : cartes produits en grille (2 colonnes sur téléphone, jusqu'à 5 sur grand écran) avec photo, type, note, ville, disponibilité, prix et boutique. Thèmes sombre et clair.
+- [ ] Page boutique d'un vendeur : mêmes cartes, aux couleurs de la boutique.
+- [ ] Connexion : l'icône 👁 affiche/masque le mot de passe (aussi sur Inscription, Réinitialisation, Profil).
+- [ ] Connexion : les boutons Google / Facebook / LinkedIn n'apparaissent **que pour les fournisseurs activés** dans Supabase. Cliquer ouvre la page du fournisseur ; au retour vous êtes connecté.
+- [ ] Un compte créé avec Google a bien son nom dans le profil (après avoir lancé `supabase/mise-a-jour-connexion-sociale.sql`).
+- [ ] Annuler sur la page Google : retour à la connexion avec un message clair.
