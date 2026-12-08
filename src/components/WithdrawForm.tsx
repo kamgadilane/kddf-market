@@ -28,7 +28,7 @@ export default function WithdrawForm({ available, commissionDue = 0, exempt = fa
   return (
     <form action={action} className="glass space-y-4 p-5">
       <p className="label !mb-0">Demander un retrait</p>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="wd-amount">Montant (FCFA)</label>
           <input id="wd-amount" name="amount" type="number" min={1000} max={available} step={1} required className="input" onChange={(e) => setAmount(Number(e.target.value) || 0)} />
