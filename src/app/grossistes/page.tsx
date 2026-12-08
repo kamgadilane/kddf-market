@@ -87,7 +87,7 @@ export default async function WholesalePage({ searchParams }: { searchParams: { 
       {rows.length === 0 ? (
         <p className="glass p-8 text-center text-sm text-zinc-400">Aucun produit grossiste pour le moment{city ? ` à ${city}` : ""}.</p>
       ) : (
-        <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {rows.map((r) => (
             <li key={r.product_id} className="card-float space-y-3 overflow-hidden p-4">
               {r.image && (
@@ -135,7 +135,7 @@ export default async function WholesalePage({ searchParams }: { searchParams: { 
             <ul className="space-y-3">
               {mine.map((p) => (
                 <li key={p.id}>
-                  <form action={saveWholesale} className="grid gap-2 rounded-xl bg-white/5 p-3 sm:grid-cols-6">
+                  <form action={saveWholesale} className="grid grid-cols-1 gap-2 rounded-xl bg-white/5 p-3 sm:grid-cols-6">
                     <input type="hidden" name="product_id" value={p.id} />
                     <p className="text-sm text-white sm:col-span-6">{p.title} <span className="text-zinc-500">(détail {formatFcfa(p.price)})</span></p>
                     <input name="price10" inputMode="numeric" placeholder="Prix dès 10" className="input !py-2" required />
