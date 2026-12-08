@@ -27,7 +27,7 @@ export default async function AdminAnnonces({ searchParams }: { searchParams: { 
 
       <section className="glass space-y-4 p-5">
         <p className="label !mb-0">Nouvelle annonce</p>
-        <form action={sendAnnouncement} className="grid gap-4 sm:grid-cols-2">
+        <form action={sendAnnouncement} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="sm:col-span-2">
             <label className="label" htmlFor="an-title">Titre (80 caractères max)</label>
             <input id="an-title" name="title" required minLength={3} maxLength={80} placeholder="Ex. Nouveau : retrait express" className="input" />
