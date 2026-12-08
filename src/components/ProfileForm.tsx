@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import CameraInput from "@/components/CameraInput";
+import PasswordInput from "@/components/PasswordInput";
 import { isEmail } from "@/lib/validate";
 import { isPlausiblePhone, toWhatsappNumber } from "@/lib/phone";
 import { CITIES } from "@/lib/shop";
@@ -127,7 +128,7 @@ export default function ProfileForm(p: Props) {
         <label className="label" htmlFor="pr-name">Nom et prénom</label>
         <input id="pr-name" className="input" value={fullName} onChange={(e) => setFullName(e.target.value)} required />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         <div>
           <label className="label" htmlFor="pr-wa">Numéro WhatsApp</label>
           <input id="pr-wa" type="tel" placeholder="6XX XX XX XX" className="input" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
@@ -151,7 +152,7 @@ export default function ProfileForm(p: Props) {
 
       <fieldset className="space-y-3 border-t border-white/5 pt-4">
         <legend className="label">Mes prix de livraison (produits physiques)</legend>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="pr-dd">Livraison à domicile à Douala (FCFA)</label>
             <input id="pr-dd" type="number" min={0} step={1} inputMode="numeric" className="input" value={dDouala} onChange={(e) => setDDouala(e.target.value)} />
@@ -166,8 +167,8 @@ export default function ProfileForm(p: Props) {
 
       <fieldset className="space-y-3 border-t border-white/5 pt-4">
         <legend className="label">Changer mon mot de passe (facultatif)</legend>
-        <input type="password" autoComplete="new-password" aria-label="Nouveau mot de passe" placeholder="Nouveau mot de passe (8 caractères min.)" className="input" value={password} onChange={(e) => setPassword(e.target.value)} />
-        <input type="password" autoComplete="new-password" aria-label="Confirmer le mot de passe" placeholder="Confirmer le mot de passe" className="input" value={password2} onChange={(e) => setPassword2(e.target.value)} />
+        <PasswordInput autoComplete="new-password" aria-label="Nouveau mot de passe" placeholder="Nouveau mot de passe (8 caractères min.)" value={password} onChange={(e) => setPassword(e.target.value)} />
+        <PasswordInput autoComplete="new-password" aria-label="Confirmer le mot de passe" placeholder="Confirmer le mot de passe" value={password2} onChange={(e) => setPassword2(e.target.value)} />
       </fieldset>
 
       <p className="rounded-xl bg-white/5 px-4 py-3 text-xs text-zinc-400">
