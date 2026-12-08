@@ -206,7 +206,7 @@ export default async function AdminCommissions({ searchParams }: { searchParams:
           Commission normale {fmt(tarifs.afterLaunchPercent)} → marge {fmt(Math.max(0, tarifs.afterLaunchPercent - 3))} ; commission Pro {fmt(tarifs.proPercent)} → marge {fmt(Math.max(0, tarifs.proPercent - 3))}.
           Ne descendez pas sous 3 % : en dessous, chaque vente vous coûte de l&apos;argent.
         </p>
-        <form action={setRevenueSettings} className="grid gap-4 sm:grid-cols-2">
+        <form action={setRevenueSettings} className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="tf-pro-pct">Commission des vendeurs Pro (%)</label>
             <input id="tf-pro-pct" name="pro_percent" inputMode="decimal" required defaultValue={String(tarifs.proPercent).replace(".", ",")} className="input" />
@@ -241,7 +241,7 @@ export default async function AdminCommissions({ searchParams }: { searchParams:
         </p>
         <form action={setServiceFees} className="space-y-3">
           {PROVIDERS.map((g) => (
-            <div key={g} className="grid items-end gap-3 sm:grid-cols-[1fr_8rem_8rem_9rem]">
+            <div key={g} className="grid grid-cols-1 items-end gap-3 sm:grid-cols-[1fr_8rem_8rem_9rem]">
               <p className="text-sm text-white">{PROVIDER_LABELS[g].title}</p>
               <div>
                 <label className="label" htmlFor={`sf-${g}-pct`}>Pourcentage (%)</label>
@@ -275,7 +275,7 @@ export default async function AdminCommissions({ searchParams }: { searchParams:
         <p className="text-sm text-zinc-400">Pour votre propre compte vendeur (guides KDDFBusiness) ou un partenaire. Les vendeurs Pro paient {fmt(tarifs.proPercent)} et les autres le taux normal.</p>
         <form action={setCommissionExempt} className="flex flex-wrap gap-2">
           <input type="hidden" name="exempt" value="yes" />
-          <input name="email" type="email" required placeholder="E-mail du compte à exempter" aria-label="E-mail du compte à exempter" className="input !w-72 !py-2" />
+          <input name="email" type="email" required placeholder="E-mail du compte à exempter" aria-label="E-mail du compte à exempter" className="input min-w-0 flex-1 !py-2 sm:!w-72 sm:flex-none" />
           <button className="btn-primary !px-4 !py-2">Exempter</button>
         </form>
         {exempts.length === 0 ? (
