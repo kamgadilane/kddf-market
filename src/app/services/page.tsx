@@ -18,7 +18,7 @@ export default function ServicesPage() {
         <p className="max-w-2xl text-zinc-400">Vous préférez vous concentrer sur votre produit ? Nous nous occupons du reste. Choisissez un service, écrivez-nous sur WhatsApp, et nous convenons des détails ensemble.</p>
       </header>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
         {PAID_SERVICES.map((s) => {
           const href = link(s.title);
           return (
