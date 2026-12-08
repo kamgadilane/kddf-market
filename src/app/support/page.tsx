@@ -21,7 +21,7 @@ export default async function SupportPage({ searchParams }: { searchParams: { re
       </div>
 
       {(wa || mail) && (
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
           {wa && <a href={`https://wa.me/${wa}`} target="_blank" rel="noopener noreferrer" className="btn-jade">💬 WhatsApp</a>}
           {mail && <a href={`mailto:${mail}`} className="btn-ghost">✉️ {mail}</a>}
         </div>
