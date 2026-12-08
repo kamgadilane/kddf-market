@@ -1,6 +1,6 @@
 import Link from "next/link";
 import SearchInput from "@/components/SearchInput";
-import ProductCard from "@/components/ProductCard";
+import ProductCard, { type CardShop } from "@/components/ProductCard";
 import SponsorBanner, { type BannerData } from "@/components/SponsorBanner";
 import { createClient } from "@/lib/supabase/server";
 import { asRows } from "@/lib/db";
@@ -12,9 +12,9 @@ import type { Product } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-type ListedProduct = Pick<Product, "id" | "title" | "price" | "cover_url" | "images" | "product_type" | "digital_kind" | "stock" | "rating_avg" | "rating_count" | "city">;
+type ListedProduct = Pick<Product, "id" | "seller_id" | "title" | "price" | "cover_url" | "images" | "product_type" | "digital_kind" | "stock" | "rating_avg" | "rating_count" | "city">;
 
-const COLS = "id, title, price, cover_url, images, product_type, digital_kind, stock, rating_avg, rating_count, city";
+const COLS = "id, seller_id, title, price, cover_url, images, product_type, digital_kind, stock, rating_avg, rating_count, city";
 
 interface Params { vendeur?: string; q?: string; category?: string; city?: string; min?: string; max?: string; type?: string; sort?: string }
 
@@ -86,6 +86,17 @@ export default async function Home({ searchParams }: { searchParams: Params }) {
     }
   }
 
+  // Nom (et pastille « vérifié ») de la boutique de chaque produit affiché : une seule requête pour toute la page
+  const sellerIds = Array.from(new Set([...products, ...featured, ...(weekProduct ? [weekProduct] : [])].map((p) => p.seller_id)));
+  const shopOf = new Map<string, CardShop>();
+  if (sellerIds.length > 0) {
+    const { data: shopData } = await supabase.from("public_profiles").select("id, store_name, full_name, is_verified").in("id", sellerIds);
+    for (const s of asRows<{ id: string; store_name: string | null; full_name: string | null; is_verified: boolean }>(shopData)) {
+      const name = s.store_name ?? s.full_name;
+      if (name) shopOf.set(s.id, { name, verified: s.is_verified });
+    }
+  }
+
   const featuredIds = new Set(featured.map((f) => f.id));
   if (weekProduct) featuredIds.add(weekProduct.id);
   const rest = products.filter((p) => !featuredIds.has(p.id));
@@ -110,7 +121,7 @@ export default async function Home({ searchParams }: { searchParams: Params }) {
       </section>
 
       {banners.length > 0 && (
-        <section className="grid gap-4 md:grid-cols-2" aria-label="Partenaires">
+        <section className="grid grid-cols-1 gap-4 md:grid-cols-2" aria-label="Partenaires">
           {banners.map((b) => <SponsorBanner key={b.id} b={b} />)}
         </section>
       )}
@@ -118,8 +129,8 @@ export default async function Home({ searchParams }: { searchParams: Params }) {
       {weekProduct && (
         <section className="space-y-4">
           <h2 className="font-display text-2xl font-bold text-white">Produit de la semaine</h2>
-          <div className="max-w-md">
-            <ProductCard p={weekProduct} badge="Produit de la semaine" />
+          <div className="max-w-[14rem] sm:max-w-[16rem]">
+            <ProductCard p={weekProduct} badge="Produit de la semaine" shop={shopOf.get(weekProduct.seller_id)} />
           </div>
         </section>
       )}
@@ -127,8 +138,8 @@ export default async function Home({ searchParams }: { searchParams: Params }) {
       {featured.length > 0 && (
         <section className="space-y-4">
           <h2 className="font-display text-2xl font-bold text-white">Produits à la une</h2>
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {featured.map((p) => <ProductCard key={p.id} p={p} badge={badgeOf(p.id)} />)}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+            {featured.map((p) => <ProductCard key={p.id} p={p} badge={badgeOf(p.id)} shop={shopOf.get(p.seller_id)} />)}
           </div>
         </section>
       )}
@@ -193,8 +204,8 @@ export default async function Home({ searchParams }: { searchParams: Params }) {
         {rest.length === 0 && featured.length === 0 ? (
           <p className="glass p-8 text-center text-sm text-zinc-400">{filtering ? "Aucun produit ne correspond à votre recherche." : "Aucun produit pour le moment."}</p>
         ) : (
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {rest.map((p) => <ProductCard key={p.id} p={p} badge={badgeOf(p.id)} />)}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5">
+            {rest.map((p) => <ProductCard key={p.id} p={p} badge={badgeOf(p.id)} shop={shopOf.get(p.seller_id)} />)}
           </div>
         )}
       </section>
