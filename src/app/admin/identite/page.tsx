@@ -48,7 +48,7 @@ export default async function AdminIdentity({ searchParams }: { searchParams: { 
       {searchParams.ok === "valide" && <p role="status" className="rounded-xl bg-jade/10 px-4 py-3 text-sm text-jade-soft">Identité validée : le vendeur peut publier.</p>}
       {searchParams.ok === "refuse" && <p role="status" className="rounded-xl bg-white/5 px-4 py-3 text-sm text-zinc-300">Demande refusée : le vendeur a été prévenu avec votre motif.</p>}
 
-      <div className="grid gap-3 sm:grid-cols-3 lg:grid-cols-5">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-3 lg:grid-cols-5">
         {([
           ["En attente", num(ov.identity_pending)],
           ["Validées", num(ov.identity_approved)],
@@ -92,7 +92,7 @@ export default async function AdminIdentity({ searchParams }: { searchParams: { 
                   {r.full_name ?? "—"} · {r.city ?? "ville ?"} · Tél {r.phone ?? "—"} · WhatsApp {r.whatsapp ?? "—"} · envoyé le {new Date(r.submitted_at).toLocaleString("fr-FR")}
                 </p>
               </div>
-              <div className="grid gap-3 sm:grid-cols-3">
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <figure className="space-y-1">
                   <figcaption className="text-xs text-zinc-400">Recto</figcaption>
                   {front ? <a href={front} target="_blank" rel="noopener noreferrer"><img src={front} alt="Recto de la carte" loading="lazy" className="max-h-64 w-full rounded-xl object-contain bg-black/40" /></a> : <p className="text-xs text-red-300">Fichier indisponible</p>}
