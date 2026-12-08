@@ -113,7 +113,7 @@ export default function ShopForm(p: Props) {
             <input id="sh-slug" className="input" value={slug} onChange={(e) => setSlug(e.target.value)} required />
           </div>
         </div>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="sh-logo">Logo</label>
             <CameraInput id="sh-logo" onPick={(f) => setLogo(f[0] ?? null)} />
