@@ -58,7 +58,7 @@ export default async function PromotePage({ searchParams }: { searchParams: { bo
       <h1 className="font-display text-3xl font-bold text-white">Promouvoir mon produit</h1>
       {boostMessage && <p role="status" className="rounded-xl bg-white/5 px-4 py-3 text-sm text-zinc-200">{boostMessage}</p>}
 
-      <div className="grid gap-3 sm:grid-cols-2">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         {(Object.keys(BOOST_PLANS) as BoostPlan[]).map((plan) => (
           <div key={plan} className="glass p-4 text-sm">
             <p className="font-display font-semibold text-white">{BOOST_PLANS[plan].label} · {formatFcfa(BOOST_PLANS[plan].price)}</p>
