@@ -4,6 +4,8 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { explainError } from "@/lib/errors";
 import { createClient } from "@/lib/supabase/client";
+import PasswordInput from "@/components/PasswordInput";
+import SocialLogin from "@/components/SocialLogin";
 
 // Redirection après connexion : uniquement vers une page de NOTRE site (pas de lien externe).
 function safeNext(next: string | null): string {
@@ -27,8 +29,13 @@ function LoginForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [fullName, setFullName] = useState("");
+  const urlError = params.get("error");
   const [msg, setMsg] = useState(
-    params.get("error") === "lien_invalide" ? "Ce lien de confirmation a expiré ou a déjà été utilisé. Connectez-vous, ou demandez un nouveau lien via « Mot de passe oublié »." : ""
+    urlError === "lien_invalide"
+      ? "Ce lien de confirmation a expiré ou a déjà été utilisé. Connectez-vous, ou demandez un nouveau lien via « Mot de passe oublié »."
+      : urlError === "oauth"
+        ? "La connexion n'a pas abouti (annulée, refusée ou lien expiré). Réessayez, ou utilisez votre email et votre mot de passe."
+        : ""
   );
   const [loading, setLoading] = useState(false);
 
@@ -66,6 +73,7 @@ function LoginForm() {
   return (
     <form onSubmit={submit} className="glass mx-auto mt-12 max-w-md space-y-4 p-6 sm:p-8">
       <h1 className="font-display text-2xl font-bold text-white">{mode === "signup" ? "Créer mon compte" : "Connexion"}</h1>
+      <SocialLogin mode={mode} next={safeNext(params.get("next"))} onError={setMsg} />
       {mode === "signup" && (
         <div>
           <label className="label" htmlFor="fn">Nom complet</label>
@@ -78,7 +86,7 @@ function LoginForm() {
       </div>
       <div>
         <label className="label" htmlFor="pw">Mot de passe</label>
-        <input id="pw" type="password" minLength={8} className="input" value={password} onChange={(e) => setPassword(e.target.value)} required />
+        <PasswordInput id="pw" autoComplete={mode === "signup" ? "new-password" : "current-password"} minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} required />
       </div>
       {msg && <p role="status" className="whitespace-pre-line rounded-xl bg-white/5 px-4 py-2.5 text-sm text-zinc-300">{msg}</p>}
       {mode === "login" && (
