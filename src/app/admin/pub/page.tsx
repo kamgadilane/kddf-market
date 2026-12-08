@@ -48,7 +48,7 @@ export default async function AdminPub({ searchParams }: { searchParams: { ok?: 
 
       <form action={createBanner} className="glass space-y-4 p-5">
         <p className="label !mb-0">Ajouter</p>
-        <div className="grid gap-4 sm:grid-cols-2">
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="label" htmlFor="pub-kind">Type</label>
             <select id="pub-kind" name="kind" className="input" defaultValue="banner">
