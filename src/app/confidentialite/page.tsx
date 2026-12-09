@@ -31,7 +31,7 @@ export default function Confidentialite() {
       </section>
       <section className="space-y-2">
         <h2>Qui reçoit vos données ?</h2>
-        <p>Uniquement les prestataires nécessaires au service : Supabase (base de données, fichiers, connexion), Vercel (hébergement), Fapshi, Flutterwave, NOWPayments et PayPal (paiements), Resend (envoi d&apos;emails). Le vendeur reçoit le nom, le téléphone et l&apos;adresse de livraison de ses commandes physiques. Nous ne vendons jamais vos données. Certains prestataires sont situés hors du Cameroun (Europe, États-Unis) : vos données peuvent donc y être traitées.</p>
+        <p>Uniquement les prestataires nécessaires au service : Supabase (base de données, fichiers, connexion), Vercel (hébergement), Fapshi, Flutterwave, NOWPayments et PayPal (paiements), Resend (envoi d&apos;emails), Anthropic (assistant IA et recherche par image : le texte de vos questions à l&apos;assistant ou la photo que vous choisissez pour une recherche est envoyé pour obtenir la réponse ; la photo n&apos;est pas conservée par KDDF Market ; n&apos;écrivez jamais de mot de passe ni de numéro de carte à l&apos;assistant). Le vendeur reçoit le nom, le téléphone et l&apos;adresse de livraison de ses commandes physiques. Nous ne vendons jamais vos données. Certains prestataires sont situés hors du Cameroun (Europe, États-Unis) : vos données peuvent donc y être traitées.</p>
       </section>
       <section className="space-y-2">
         <h2>Combien de temps les conservons-nous ?</h2>
