@@ -64,7 +64,7 @@ Notez le message exact (et la capture) : Admin > Erreurs et Vercel > Logs donnen
 - [ ] Menu ☰ : le bouton ⚙️ est à gauche de la croix ✕ ; il ouvre la page Paramètres.
 - [ ] Paramètres > Langue > English : titre « Settings », menu et pied de page en anglais ; retour en Français : tout revient. Le choix reste après avoir fermé puis rouvert le site.
 - [ ] Paramètres > Thème : Sombre / Clair / Automatique s'appliquent immédiatement.
-- [ ] Paramètres > À propos : version 4.6.0, éditeur, contact, liens légaux.
+- [ ] Paramètres > À propos : version 4.7.0, éditeur, contact, liens légaux.
 - [ ] Connecté : « Mon profil », « Sécurité du compte », « Mes achats », « Espace créateur » et « Se déconnecter » apparaissent.
 
 
@@ -97,3 +97,15 @@ Faire d'abord les étapes 1 à 5 de `MISE-A-JOUR-V4-5.md`.
 - [ ] Connexion : les boutons Google / Facebook / LinkedIn n'apparaissent **que pour les fournisseurs activés** dans Supabase. Cliquer ouvre la page du fournisseur ; au retour vous êtes connecté.
 - [ ] Un compte créé avec Google a bien son nom dans le profil (après avoir lancé `supabase/mise-a-jour-connexion-sociale.sql`).
 - [ ] Annuler sur la page Google : retour à la connexion avec un message clair.
+
+## L. Assistant IA, recherche par image, raccourcis (V4.7)
+Faire d'abord les étapes de `MISE-A-JOUR-V4-7.md` (clé IA sur Vercel).
+- [ ] Bouton flottant **✨ Aide** (en bas à droite) : il ouvre un panneau avec Assistant IA, Recherche par image, Suivre ma commande, Demander un devis, Contacter l'équipe, Haut de page. Toucher à côté ou Échap le ferme.
+- [ ] Le bouton Aide disparaît quand on fait défiler vers le bas et revient en remontant (comme avant) ; panneau ouvert, il reste affiché.
+- [ ] **Assistant** : poser « Comment suivre ma commande ? » → réponse claire avec lien. « Trouve-moi un porte-épices » → l'assistant propose de vrais produits du catalogue (cartes cliquables). « Quels sont les frais ? » → chiffres identiques à la page Conditions.
+- [ ] L'assistant refuse poliment un sujet sans rapport avec le site, et ne demande jamais de mot de passe.
+- [ ] Fermer puis rouvrir l'assistant : la conversation est reprise ; ↺ la recommence.
+- [ ] **Recherche par image** : sur l'accueil, l'icône 📷 dans la barre de recherche ouvre la fenêtre. « Prendre une photo » ouvre l'appareil photo du téléphone ; « Importer » ouvre la galerie. Après l'analyse : « J'ai reconnu : … », mots-clés cliquables, produits qui ressemblent, bouton « Voir tous les résultats ».
+- [ ] Photo sans produit (paysage, personne) : message « Je n'ai pas reconnu de produit… », pas d'erreur.
+- [ ] Sans clé IA sur Vercel : l'assistant répond quand même (FAQ) ; la recherche par image indique qu'elle n'est pas encore activée.
+- [ ] Thème clair et sombre corrects ; aucun défilement horizontal sur téléphone.
