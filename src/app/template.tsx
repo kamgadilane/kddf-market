@@ -1,5 +1,4 @@
 import ThemeToggle from "@/components/ThemeToggle";
-import SupportLink from "@/components/SupportLink";
 
 // Appliqué à toutes les pages (sans toucher à layout.tsx) : applique le thème choisi avant l'affichage
 // puis ajoute le bouton de choix du thème.
@@ -11,7 +10,6 @@ export default function Template({ children }: { children: React.ReactNode }) {
       <script dangerouslySetInnerHTML={{ __html: APPLY_THEME }} />
       {children}
       <ThemeToggle />
-      <SupportLink />
     </>
   );
 }
