@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { AiError, aiConfigured, callClaude, textOf, type AiBlock, type AiMessage, type AiTool } from "@/lib/ai";
+import { alertAdminsAiProblem } from "@/lib/aiAlert";
+import { AiError, aiConfigured, callClaude, sourcesOf, textOf, type AiBlock, type AiMessage, type AiTool } from "@/lib/ai";
 import { faqAnswer, systemPrompt } from "@/lib/assistantKnowledge";
 import { searchCatalog, type LiteProduct } from "@/lib/catalogSearch";
 import { cleanSearch } from "@/lib/catalog";
@@ -15,10 +16,15 @@ import { normalizeLang } from "@/lib/translations";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 60; // l'assistant peut réfléchir et chercher sur le web : on laisse jusqu'à 60 s
 
-const MAX_MESSAGES = 12;
-const MAX_CHARS = 1500;
-const MAX_ROUNDS = 3;
+const MAX_MESSAGES = 16;
+const MAX_CHARS = 3000;
+const MAX_ROUNDS = 6;
+
+/** Recherche web faite par Anthropic (informations récentes). Désactivable avec AI_WEB_SEARCH=0. */
+const WEB_SEARCH: AiTool = { type: "web_search_20250305", name: "web_search", max_uses: 3, user_location: { type: "approximate", country: "CM", timezone: "Africa/Douala" } };
+let webSearchRefused = false; // si le compte Anthropic a désactivé la recherche web, on n'insiste plus
 
 const TOOLS: AiTool[] = [
   {
@@ -107,23 +113,44 @@ export async function POST(req: Request): Promise<NextResponse> {
   if (!messages) return NextResponse.json({ error: "Écrivez votre question puis envoyez." }, { status: 400 });
   const lastUser = messages[messages.length - 1].content as string;
 
-  const fallback = (): NextResponse => NextResponse.json({ reply: faqAnswer(lastUser, lang), products: [], fallback: true });
+  const fallback = (reason: "no_key" | "limit" | "error"): NextResponse =>
+    NextResponse.json({ reply: faqAnswer(lastUser, lang), products: [], fallback: true, reason });
 
   // Sans clé IA, ou plafond journalier global atteint (maîtrise du coût) : réponse de la FAQ intégrée
   const dailyCap = Number(process.env.AI_DAILY_LIMIT) > 0 ? Number(process.env.AI_DAILY_LIMIT) : 4000;
-  if (!aiConfigured() || !(await rateLimit("assist-all", dailyCap, 86400))) return fallback();
+  if (!aiConfigured()) return fallback("no_key");
+  if (!(await rateLimit("assist-all", dailyCap, 86400))) return fallback("limit");
 
   try {
     const contact = legalInfo();
-    const system = `${systemPrompt({ email: contact.email, phone: contact.phone })}\n\nLangue de l'interface de l'utilisateur : ${lang === "en" ? "anglais" : "français"}.`;
+    const today = new Date().toLocaleDateString(lang === "en" ? "en-GB" : "fr-FR", { dateStyle: "full", timeZone: "Africa/Douala" });
+    const system = `${systemPrompt({ email: contact.email, phone: contact.phone })}\n\nDate du jour : ${today}. Langue de l'interface de l'utilisateur : ${lang === "en" ? "anglais" : "français"}.`;
     const convo: AiMessage[] = messages.map((m) => ({ role: m.role, content: m.content }));
     const collected = new Map<string, LiteProduct>();
+    const useWeb = process.env.AI_WEB_SEARCH !== "0";
     let reply = "";
+    let sources: { title: string; url: string }[] = [];
     for (let round = 0; round < MAX_ROUNDS; round += 1) {
-      const res = await callClaude({ system, messages: convo, tools: TOOLS, maxTokens: 700 });
-      const uses = res.content.filter((b): b is Extract<AiBlock, { type: "tool_use" }> => b.type === "tool_use");
+      const withWeb = useWeb && !webSearchRefused;
+      let res;
+      try {
+        res = await callClaude({ system, messages: convo, tools: withWeb ? [...TOOLS, WEB_SEARCH] : TOOLS, maxTokens: 1800, timeoutMs: 50_000 });
+      } catch (e) {
+        // Le compte n'autorise pas la recherche web : on réessaie sans elle (et on s'en souvient)
+        if (withWeb && e instanceof AiError && e.status === 400 && /web.?search/i.test(e.detail)) {
+          webSearchRefused = true;
+          res = await callClaude({ system, messages: convo, tools: TOOLS, maxTokens: 1800, timeoutMs: 50_000 });
+        } else throw e;
+      }
+      const uses = res.content.filter((b): b is Extract<AiBlock, { type: "tool_use" }> => b.type === "tool_use" && typeof b.id === "string" && typeof b.name === "string");
+      if (res.stopReason === "pause_turn") {
+        // La recherche web demande un nouveau tour : on renvoie la réponse en cours, telle quelle
+        convo.push({ role: "assistant", content: res.content });
+        continue;
+      }
       if (uses.length === 0 || round === MAX_ROUNDS - 1) {
         reply = textOf(res.content);
+        sources = sourcesOf(res.content);
         break;
       }
       convo.push({ role: "assistant", content: res.content });
@@ -131,21 +158,22 @@ export async function POST(req: Request): Promise<NextResponse> {
       for (const u of uses) {
         let content: string;
         try {
-          content = await runTool(u.name, u.input ?? {}, collected);
+          content = await runTool(u.name, (u.input ?? {}) as Record<string, unknown>, collected);
         } catch (e) {
           console.error("[assistant] outil en erreur", u.name, e);
           content = JSON.stringify({ error: "Outil momentanément indisponible." });
         }
-        results.push({ type: "tool_result", tool_use_id: u.id, content });
+        results.push({ type: "tool_result", tool_use_id: u.id as string, content });
       }
       convo.push({ role: "user", content: results });
     }
-    if (reply === "") return fallback();
+    if (reply === "") return fallback("error");
     // Seuls les produits cités dans la réponse (lien /p/<id>) sont montrés en cartes
     const shown = Array.from(collected.values()).filter((p) => reply.includes(p.id)).slice(0, 4);
-    return NextResponse.json({ reply, products: shown });
+    return NextResponse.json({ reply, products: shown, sources });
   } catch (e) {
-    if (!(e instanceof AiError)) console.error("[assistant]", e);
-    return fallback();
+    console.error("[assistant] échec IA :", e instanceof AiError ? `${e.status} ${e.detail}` : e);
+    await alertAdminsAiProblem(e);
+    return fallback("error");
   }
 }
