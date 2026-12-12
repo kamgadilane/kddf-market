@@ -1,5 +1,4 @@
 import Link from "next/link";
-import InactivityAlerts from "@/components/InactivityAlerts";
 import IdentityBanner from "@/components/IdentityBanner";
 
 const links: [string, string][] = [
@@ -25,7 +24,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         ))}
       </nav>
       <IdentityBanner />
-      <InactivityAlerts />
       {children}
     </div>
   );
