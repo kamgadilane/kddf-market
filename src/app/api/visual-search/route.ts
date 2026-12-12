@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { AiError, aiConfigured, callClaude, textOf } from "@/lib/ai";
+import { alertAdminsAiProblem } from "@/lib/aiAlert";
+import { AiError, aiConfigured, callClaude, textOf, visionModel } from "@/lib/ai";
 import { cleanKeywords, searchCatalog } from "@/lib/catalogSearch";
 import { PRODUCT_CATEGORIES, cleanSearch } from "@/lib/catalog";
 import { imageKind } from "@/lib/imageKind";
@@ -7,6 +8,7 @@ import { rateLimit, rateLimitIp, tooManyRequests } from "@/lib/rateLimit";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
+export const maxDuration = 45;
 
 const MAX_BYTES = 1.5 * 1024 * 1024; // le navigateur réduit déjà la photo (≈ 300 Ko) ; marge pour les anciens navigateurs
 
@@ -67,7 +69,8 @@ export async function POST(req: Request): Promise<NextResponse> {
     const res = await callClaude({
       system: SYSTEM,
       maxTokens: 300,
-      timeoutMs: 25_000,
+      timeoutMs: 35_000,
+      model: visionModel(),
       messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: kind, data: bytes.toString("base64") } }, { type: "text", text: "Identifie le produit de cette photo. Réponds uniquement par le JSON demandé." }] }],
     });
     const what = parseUnderstood(textOf(res.content));
@@ -78,10 +81,12 @@ export async function POST(req: Request): Promise<NextResponse> {
     const finalProducts = products.length > 0 || what.kind === "unknown" ? products : await searchCatalog({ keywords: what.keywords, category: what.category || undefined, limit: 12 });
     return NextResponse.json({ what, products: finalProducts, q: what.keywords[0] ?? what.label });
   } catch (e) {
+    if (e instanceof AiError) console.error("[visual-search] échec IA :", e.status, e.detail);
+    await alertAdminsAiProblem(e);
     if (e instanceof AiError && (e.status === 504 || e.status === 502 || e.status >= 500)) {
       return NextResponse.json({ error: "ai", message: "L'analyse a pris trop de temps. Réessayez dans un instant." }, { status: 502 });
     }
     if (!(e instanceof AiError)) console.error("[visual-search]", e);
-    return NextResponse.json({ error: "ai", message: "Je n'ai pas pu analyser cette photo pour le moment. Réessayez." }, { status: 502 });
+    return NextResponse.json({ error: "ai", message: "La recherche par image est momentanément indisponible. Réessayez un peu plus tard ou tapez le nom du produit." }, { status: 502 });
   }
 }
