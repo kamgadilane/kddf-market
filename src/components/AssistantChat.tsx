@@ -12,10 +12,12 @@ interface Msg {
   role: "user" | "assistant";
   text: string;
   products?: LiteProduct[];
+  sources?: { title: string; url: string }[];
+  notice?: "fallback" | "limit";
 }
 
 const STORE = "kddf-ai-chat-v1";
-const MAX_INPUT = 1000;
+const MAX_INPUT = 2000;
 
 /** Assistant IA de KDDF Market : fenêtre de discussion (tiroir sur téléphone, fenêtre sur ordinateur). */
 export default function AssistantChat({ prefill, onClose }: { prefill?: string; onClose: () => void }) {
@@ -25,6 +27,7 @@ export default function AssistantChat({ prefill, onClose }: { prefill?: string; 
   const [input, setInput] = useState(prefill ?? "");
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState(false);
+  const [copied, setCopied] = useState<number | null>(null);
   const listRef = useRef<HTMLDivElement>(null);
   const areaRef = useRef<HTMLTextAreaElement>(null);
   const abortRef = useRef<AbortController | null>(null);
@@ -85,9 +88,10 @@ export default function AssistantChat({ prefill, onClose }: { prefill?: string; 
         body: JSON.stringify({ lang, messages: history.slice(-10).map((m) => ({ role: m.role, content: m.text })) }),
         signal: ctrl.signal,
       });
-      const data = (await res.json().catch(() => null)) as { reply?: string; error?: string; products?: LiteProduct[] } | null;
+      const data = (await res.json().catch(() => null)) as { reply?: string; error?: string; products?: LiteProduct[]; sources?: { title: string; url: string }[]; fallback?: boolean; reason?: string } | null;
       const reply = res.ok && data?.reply ? data.reply : data?.error ?? tr("ai.error");
-      setMessages((m) => [...m, { id: nextId.current++, role: "assistant", text: reply, products: res.ok ? data?.products ?? [] : [] }]);
+      const notice = res.ok && data?.fallback ? (data.reason === "limit" ? "limit" : "fallback") : undefined;
+      setMessages((m) => [...m, { id: nextId.current++, role: "assistant", text: reply, products: res.ok ? data?.products ?? [] : [], sources: res.ok ? data?.sources ?? [] : [], notice }]);
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
       setMessages((m) => [...m, { id: nextId.current++, role: "assistant", text: tr("ai.error") }]);
@@ -95,6 +99,14 @@ export default function AssistantChat({ prefill, onClose }: { prefill?: string; 
       setBusy(false);
     }
   }, [busy, messages, lang, tr]);
+
+  async function copy(m: Msg): Promise<void> {
+    try {
+      await navigator.clipboard.writeText(m.text.replace(/\*\*/g, "").replace(/\[([^\]]+)\]\(([^)]+)\)/g, "$1"));
+      setCopied(m.id);
+      window.setTimeout(() => setCopied((c) => (c === m.id ? null : c)), 1800);
+    } catch { /* copie refusée par le navigateur : rien à faire */ }
+  }
 
   function reset(): void {
     abortRef.current?.abort();
@@ -126,6 +138,13 @@ export default function AssistantChat({ prefill, onClose }: { prefill?: string; 
               <div className={`ai-bubble ${m.role === "user" ? "ai-me" : "ai-bot"}`}>
                 {m.role === "user" ? <p>{m.text}</p> : <RichText text={m.text} onNavigate={onClose} />}
               </div>
+              {m.role === "assistant" && m.notice && <p className="ai-notice">{tr(m.notice === "limit" ? "ai.fallbackLimit" : "ai.fallback")}</p>}
+              {m.sources && m.sources.length > 0 && (
+                <p className="ai-sources">{tr("ai.sources")} : {m.sources.map((x, i) => <span key={x.url}>{i > 0 ? " · " : ""}<a href={x.url} target="_blank" rel="noopener noreferrer" className="ai-link">{x.title}</a></span>)}</p>
+              )}
+              {m.role === "assistant" && !m.notice && m.text.length > 120 && (
+                <button type="button" className="ai-copy" onClick={() => void copy(m)}>{copied === m.id ? tr("ai.copied") : `⧉ ${tr("ai.copy")}`}</button>
+              )}
               {m.products && m.products.length > 0 && (
                 <div className="ai-products">{m.products.map((p) => <MiniProduct key={p.id} p={p} onNavigate={onClose} />)}</div>
               )}
