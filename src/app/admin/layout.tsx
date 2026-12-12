@@ -20,6 +20,7 @@ const LINKS: [string, string][] = [
   ["/admin/validation", "Validation"],
   ["/admin/payouts", "Payouts"],
   ["/admin/erreurs", "Erreurs"],
+  ["/admin/ia", "✨ IA"],
 ];
 
 // Toutes les pages /admin n'existent que pour l'administrateur (les autres reçoivent une 404).
