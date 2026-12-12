@@ -5,6 +5,8 @@
  * Le son est fabriqué par le navigateur (Web Audio) : aucun fichier à charger, il marche aussi hors ligne.
  */
 
+import { markPrefsChanged } from "@/lib/prefs";
+
 export type AlertMode = "sound" | "silent";
 export const MODE_KEY = "kddf-notif-mode";
 export const MODE_EVENT = "kddf-notif-mode-change";
@@ -17,13 +19,14 @@ export function readMode(): AlertMode {
   }
 }
 
-export function writeMode(mode: AlertMode): void {
+export function writeMode(mode: AlertMode, fromSync = false): void {
   try {
     window.localStorage.setItem(MODE_KEY, mode);
   } catch {
     /* navigation privée : le réglage vaut pour cette page seulement */
   }
   window.dispatchEvent(new CustomEvent<AlertMode>(MODE_EVENT, { detail: mode }));
+  if (!fromSync) markPrefsChanged();
 }
 
 type AudioCtor = typeof AudioContext;
