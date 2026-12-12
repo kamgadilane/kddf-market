@@ -63,6 +63,21 @@ export default function NotificationBell({ variant }: { variant: "desktop" | "mo
     }
   }, []);
 
+  // Alertes « produit invisible » : créées dans la base (au plus toutes les 20 minutes par appareil) puis comptées comme toutes les notifications
+  const syncAlerts = useCallback(async (): Promise<void> => {
+    try {
+      const supabase = createClient();
+      const { data: sess } = await supabase.auth.getSession();
+      const key = `kddf-inact-sync-${sess.session?.user.id ?? "x"}`;
+      const last = Number(localStorage.getItem(key) ?? "0");
+      if (Date.now() - last < 20 * 60 * 1000) return;
+      localStorage.setItem(key, String(Date.now()));
+      await supabase.rpc("sync_inactivity_notifications");
+    } catch {
+      /* hors ligne, ou mise à jour SQL pas encore faite : les autres notifications continuent de fonctionner */
+    }
+  }, []);
+
   const refreshCount = useCallback(async () => {
     try {
       const { data, error } = await createClient().rpc("my_unread_notifications");
@@ -80,9 +95,9 @@ export default function NotificationBell({ variant }: { variant: "desktop" | "mo
   // Compteur au chargement, toutes les 45 secondes, au retour sur l'onglet et dès que le serveur envoie une alerte (service worker)
   useEffect(() => {
     if (!shown) return;
-    void refreshCount();
-    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void refreshCount(); }, 45000);
-    const onVisible = () => { if (document.visibilityState === "visible") void refreshCount(); };
+    void syncAlerts().then(refreshCount);
+    const timer = window.setInterval(() => { if (document.visibilityState === "visible") void syncAlerts().then(refreshCount); }, 45000);
+    const onVisible = () => { if (document.visibilityState === "visible") void syncAlerts().then(refreshCount); };
     const onMessage = (e: MessageEvent) => {
       const d = e.data as { type?: unknown } | null;
       if (d && d.type === "kddf-push") void refreshCount();
@@ -94,7 +109,7 @@ export default function NotificationBell({ variant }: { variant: "desktop" | "mo
       document.removeEventListener("visibilitychange", onVisible);
       if ("serviceWorker" in navigator) navigator.serviceWorker.removeEventListener("message", onMessage);
     };
-  }, [refreshCount, shown]);
+  }, [refreshCount, syncAlerts, shown]);
 
   // Mode d'alerte (son / silencieux) et état des alertes « site fermé » de cet appareil
   useEffect(() => {
