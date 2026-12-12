@@ -11,6 +11,8 @@ import "./globals.css";
 import Link from "next/link";
 import Navbar from "@/components/Navbar";
 import PwaRegister from "@/components/PwaRegister";
+import PrefsSync from "@/components/PrefsSync";
+import UpdateWatcher from "@/components/UpdateWatcher";
 import WelcomePosters from "@/components/WelcomePosters";
 import WelcomeGuideButton from "@/components/WelcomeGuideButton";
 import InstallPrompt from "@/components/InstallPrompt";
@@ -71,6 +73,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <LangProvider lang={lang}>
         <Navbar />
         <PwaRegister />
+        <PrefsSync />
+        <UpdateWatcher />
         <ScrollDirection />
         <PushSync />
         <InstallPrompt />
