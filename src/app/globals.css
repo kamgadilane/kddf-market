@@ -434,3 +434,21 @@ html[data-theme="light"] .vs-preview { border-color: rgba(15,23,42,.14); backgro
   .search-cam::after, .vs-laser, .vs-frame span, .vs-frame-corners, .ai-typing i, .fab-panel, .sheet, .sheet-scrim, .ai-bubble { animation: none !important; }
   .fab-item, .mini-product, .search-cam { transition: none; }
 }
+
+/* V4.8 — assistant plus avancé : code, titres, copie, sources */
+.ai-h { margin-top: 8px; font-weight: 700; font-size: 14.5px; }
+.ai-code { border-radius: 6px; padding: 1px 6px; font-size: 12.5px; background: rgba(255,255,255,.10); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.ai-pre { margin-top: 6px; max-width: 100%; overflow-x: auto; border-radius: 12px; padding: 10px 12px; font-size: 12px; line-height: 1.5; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.08); font-family: ui-monospace, SFMono-Regular, Menlo, monospace; }
+.ai-pre code { white-space: pre; }
+.ai-copy { align-self: flex-start; border-radius: 999px; padding: 4px 10px; font-size: 11.5px; font-weight: 600; color: #A1A1AA; background: rgba(255,255,255,.05); border: 1px solid rgba(255,255,255,.08); transition: color .15s ease, background-color .15s ease; }
+.ai-copy:hover { color: #FFFFFF; background: rgba(255,255,255,.12); }
+.ai-notice { max-width: 88%; font-size: 11.5px; line-height: 1.4; color: #FBBF24; }
+.ai-sources { max-width: 88%; font-size: 11.5px; line-height: 1.5; color: #A1A1AA; }
+html[data-theme="light"] .ai-code { background: rgba(15,23,42,.08); }
+html[data-theme="light"] .ai-pre { background: #0F172A; color: #E2E8F0; border-color: rgba(15,23,42,.2); }
+html[data-theme="light"] .ai-copy { color: #475569; background: #F1F5F9; border-color: rgba(15,23,42,.1); }
+html[data-theme="light"] .ai-copy:hover { color: #0F172A; background: #E2E8F0; }
+html[data-theme="light"] .ai-notice { color: #B45309; }
+html[data-theme="light"] .ai-sources { color: #64748B; }
+/* Produit ciblé depuis une notification (« Produit invisible ») : encadré le temps de la visite */
+article[id^="p-"]:target { box-shadow: 0 0 0 2px #F59E0B, 0 18px 40px -20px rgba(245,158,11,.5); scroll-margin-top: 5.5rem; }
