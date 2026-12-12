@@ -2,6 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { useLang, useT } from "@/components/LangProvider";
+import { markPrefsChanged } from "@/lib/prefs";
 import { LANGS, LANG_COOKIE, type Lang } from "@/lib/translations";
 
 /** Choix de la langue : mémorisé un an dans un cookie, la page se recharge aussitôt dans la langue choisie. */
@@ -15,6 +16,7 @@ export default function LanguageSetting() {
     if (code === lang || busy) return;
     setBusy(true);
     document.cookie = `${LANG_COOKIE}=${code}; Path=/; Max-Age=31536000; SameSite=Lax`;
+    markPrefsChanged();
     router.refresh();
     window.setTimeout(() => setBusy(false), 800);
   }
