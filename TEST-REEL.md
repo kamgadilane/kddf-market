@@ -64,7 +64,7 @@ Notez le message exact (et la capture) : Admin > Erreurs et Vercel > Logs donnen
 - [ ] Menu ☰ : le bouton ⚙️ est à gauche de la croix ✕ ; il ouvre la page Paramètres.
 - [ ] Paramètres > Langue > English : titre « Settings », menu et pied de page en anglais ; retour en Français : tout revient. Le choix reste après avoir fermé puis rouvert le site.
 - [ ] Paramètres > Thème : Sombre / Clair / Automatique s'appliquent immédiatement.
-- [ ] Paramètres > À propos : version 4.7.0, éditeur, contact, liens légaux.
+- [ ] Paramètres > À propos : version 4.9.0, éditeur, contact, liens légaux.
 - [ ] Connecté : « Mon profil », « Sécurité du compte », « Mes achats », « Espace créateur » et « Se déconnecter » apparaissent.
 
 
@@ -109,3 +109,22 @@ Faire d'abord les étapes de `MISE-A-JOUR-V4-7.md` (clé IA sur Vercel).
 - [ ] Photo sans produit (paysage, personne) : message « Je n'ai pas reconnu de produit… », pas d'erreur.
 - [ ] Sans clé IA sur Vercel : l'assistant répond quand même (FAQ) ; la recherche par image indique qu'elle n'est pas encore activée.
 - [ ] Thème clair et sombre corrects ; aucun défilement horizontal sur téléphone.
+
+## M. Alertes dans la cloche, IA avancée, diagnostic (V4.8)
+Faire d'abord le SQL `supabase/mise-a-jour-alertes-produits.sql` (voir `MISE-A-JOUR-V4-8.md`).
+- [ ] Tableau de bord vendeur : **plus aucun bandeau orange** « Ton produit … est invisible ».
+- [ ] Avec un produit publié depuis 3 jours ou plus et peu de vues : la **cloche** reçoit « Produit invisible » (au plus 3 à la fois). Toucher ouvre Promouvoir avec le produit mis en évidence.
+- [ ] La même alerte ne revient pas avant 3 jours pour le même produit. Pas d'alerte sur le téléphone (cloche seulement).
+- [ ] **Assistant KDDF IA** : questions hors site (rédiger une description, traduire, calculer, idées de business, explication d'une notion) → réponse utile. Question d'actualité → réponse avec « Sources ».
+- [ ] Réponses longues : bouton Copier ; code et titres bien affichés ; thèmes sombre et clair.
+- [ ] Admin > ✨ IA : clé présente, modèles affichés ; « Tester l'IA maintenant » → deux ✅ (assistant, recherche par image). Sinon la cause exacte est écrite en français.
+- [ ] Si l'IA tombe en panne (clé, crédit…) : l'admin reçoit une notification « L'IA ne répond plus » (1 maximum toutes les 6 h) ; les visiteurs voient « L'IA est momentanément indisponible » avec une réponse FAQ.
+- [ ] Recherche par image (photo d'un produit) : produit reconnu, mots-clés et produits proches.
+
+## N. Réglages sur tous les appareils, mise à jour (V4.9)
+Faire d'abord le SQL `supabase/mise-a-jour-reglages-synchro.sql`. Utiliser deux appareils avec le même compte.
+- [ ] Appareil 1 : Paramètres > thème **Clair**, mode **Silencieux**, langue **English**. Appareil 2 (déjà ouvert) : revenir sur l'application ; après quelques secondes, le thème clair et la langue anglaise sont appliqués (cloche en silencieux).
+- [ ] Appareil 2 : changer le thème en **Sombre** ; appareil 1 : revenir sur l'application, il passe en sombre.
+- [ ] Se connecter sur un 3e appareil neuf : il reprend directement les réglages du compte.
+- [ ] Sans connexion : les réglages restent sur l'appareil et rien ne se synchronise.
+- [ ] Après un nouveau déploiement : l'appareil resté ouvert affiche « Une nouvelle version est disponible » ; **Actualiser** recharge le site à jour.

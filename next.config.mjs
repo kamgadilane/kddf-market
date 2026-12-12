@@ -1,3 +1,5 @@
+import { readFileSync } from "node:fs";
+
 /** @type {import('next').NextConfig} */
 
 // En-têtes de sécurité appliqués à toutes les pages.
@@ -8,9 +10,14 @@ const securityHeaders = [
   { key: "Permissions-Policy", value: "camera=(self), microphone=(self), geolocation=(), payment=(self)" },
 ];
 
+// Sur Vercel : numéro du commit (change à chaque mise à jour). Ailleurs : numéro de version du package.json.
+const version = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")).version;
+
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
+  // Identifiant de cette version du site (même valeur dans le navigateur et sur le serveur) : sert à prévenir les appareils ouverts qu'une mise à jour est disponible.
+  env: { NEXT_PUBLIC_BUILD_ID: process.env.VERCEL_GIT_COMMIT_SHA || process.env.VERCEL_DEPLOYMENT_ID || process.env.BUILD_ID_OVERRIDE || version },
   // Les erreurs TypeScript, elles, font échouer le build (voulu) ; ESLint n'est pas installé : on ne le lance pas pendant le build.
   typescript: { ignoreBuildErrors: false },
   eslint: { ignoreDuringBuilds: true },
